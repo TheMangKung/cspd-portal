@@ -4,23 +4,25 @@ import {
   Camera,
   CheckCircle2,
   Hand,
-  HeartHandshake,
   KeyRound,
   Lock,
+  PackageOpen,
   PlusCircle,
   Search,
 } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { getPlatformStats, getStories, queryItems, toPublicItem } from "@/lib/db";
+import { getPlatformStats, queryItems, toPublicItem } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
 import { LatestItemsCarousel } from "@/components/LatestItemsCarousel";
 import { StatsBand } from "@/components/StatsBand";
 
-export function LofoHomeContent({ locale }: { locale: Locale }) {
+export async function LofoHomeContent({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const stats = getPlatformStats();
-  const latest = queryItems({ page: 1, limit: 8 }).items.map(toPublicItem);
-  const stories = getStories().slice(0, 3);
+  const [stats, latestResult] = await Promise.all([
+    getPlatformStats(),
+    queryItems({ page: 1, limit: 8 }),
+  ]);
+  const latest = latestResult.items.map(toPublicItem);
 
   const unitToneMap = {
     blue: "border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-950/25 text-blue-700 dark:text-blue-300",
@@ -221,74 +223,30 @@ export function LofoHomeContent({ locale }: { locale: Locale }) {
             </Link>
           </div>
 
-          <LatestItemsCarousel items={latest} locale={locale} />
-        </div>
-      </section>
-
-      {/* RECENT SUCCESS STORIES PREVIEW */}
-      {stories.length > 0 && (
-        <section className="py-16 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#070f20]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                  {t.home.storiesPreviewTitle}
-                </h2>
-                <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400">
-                  {t.home.storiesPreviewSub}
-                </p>
+          {latest.length > 0 ? (
+            <LatestItemsCarousel items={latest} locale={locale} />
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0b1224]/60 px-6 py-14 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4">
+                <PackageOpen className="w-6 h-6" />
               </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                {t.home.latestEmptyTitle}
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                {t.home.latestEmptySub}
+              </p>
               <Link
-                href={`/lofo/${locale}/success-stories`}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                href={`/lofo/${locale}/report`}
+                className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 transition-colors"
               >
-                <HeartHandshake className="w-4 h-4" />
-                {t.home.allStories}
+                <PlusCircle className="w-4 h-4" />
+                {t.home.latestEmptyCta}
               </Link>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {stories.map((st) => (
-                <article
-                  key={st.id}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] overflow-hidden flex flex-col"
-                >
-                  <Link
-                    href={`/lofo/${locale}/success-stories/${st.slug}`}
-                    className="aspect-[16/10] bg-slate-950 block overflow-hidden"
-                  >
-                    <img
-                      src={st.images[0] || "/sample-items/story-handover.svg"}
-                      alt={locale === "th" ? st.titleTh : st.titleEn}
-                      className="w-full h-full object-cover"
-                    />
-                  </Link>
-                  <div className="p-5 flex-1 flex flex-col">
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {st.storyDate}
-                    </span>
-                    <Link
-                      href={`/lofo/${locale}/success-stories/${st.slug}`}
-                      className="mt-1.5 text-base font-bold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 line-clamp-2"
-                    >
-                      {locale === "th" ? st.titleTh : st.titleEn}
-                    </Link>
-                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
-                      {locale === "th" ? st.summaryTh : st.summaryEn}
-                    </p>
-                    <Link
-                      href={`/lofo/${locale}/success-stories/${st.slug}`}
-                      className="mt-auto pt-4 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-                    >
-                      {t.home.readStory}
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       {/* LIVE PLATFORM STATISTICS BAND */}
       <StatsBand stats={stats} locale={locale} />

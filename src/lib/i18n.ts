@@ -12,7 +12,6 @@ export interface Dictionary {
   nav: {
     search: string;
     report: string;
-    stories: string;
     contact: string;
     about: string;
     admin: string;
@@ -53,11 +52,9 @@ export interface Dictionary {
     statActive: string;
     statLost: string;
     statFound: string;
-    statStories: string;
-    storiesPreviewTitle: string;
-    storiesPreviewSub: string;
-    readStory: string;
-    allStories: string;
+    latestEmptyTitle: string;
+    latestEmptySub: string;
+    latestEmptyCta: string;
   };
   badges: {
     lost: string;
@@ -246,16 +243,6 @@ export interface Dictionary {
     safetyTips: string[];
     clickToZoom: string;
   };
-  stories: {
-    title: string;
-    subtitle: string;
-    allTags: string;
-    backToStories: string;
-    shareStory: string;
-    ctaTitle: string;
-    ctaDesc: string;
-    ctaBtn: string;
-  };
   contact: {
     title: string;
     subtitle: string;
@@ -297,7 +284,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     nav: {
       search: "ค้นหาสิ่งของ",
       report: "แจ้งของหาย / เก็บได้",
-      stories: "เคสที่ได้ของคืน",
       contact: "จุดนัดรับ / ฉุกเฉิน",
       about: "เกี่ยวกับระบบ",
       admin: "เจ้าหน้าที่",
@@ -345,11 +331,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       statActive: "กำลังดำเนินการ",
       statLost: "แจ้งของหาย",
       statFound: "แจ้งเก็บได้",
-      statStories: "เรื่องราวความสำเร็จ",
-      storiesPreviewTitle: "เคสตัวอย่างที่ได้ของคืน",
-      storiesPreviewSub: "ทั้งเคสเก็บไว้กับตัวแล้วติดต่อกลับ และเคสฝากหน่วยงานพร้อมระบุจุดรับคืนชัดเจน",
-      readStory: "อ่านเรื่องราว",
-      allStories: "ดูเคสความสำเร็จทั้งหมด",
+      latestEmptyTitle: "ยังไม่มีรายการแจ้งของหายหรือเก็บได้ในขณะนี้",
+      latestEmptySub: "หากคุณทำของหายหรือเก็บของได้ สามารถเริ่มลงประกาศรายการแรกได้ทันที",
+      latestEmptyCta: "แจ้งของหาย / เก็บได้",
     },
     badges: {
       lost: "ของหาย",
@@ -571,16 +555,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       ],
       clickToZoom: "คลิกที่รูปเพื่อขยายขนาดเต็ม",
     },
-    stories: {
-      title: "เคสที่ได้ของคืน (Success Stories)",
-      subtitle: "เรื่องราวจริงทั้งการเก็บไว้กับตัวแล้วติดต่อกลับ และการฝากไว้ที่หน่วยงานอย่างชัดเจน",
-      allTags: "ทั้งหมด",
-      backToStories: "กลับไปหน้ารวมเรื่องราว",
-      shareStory: "แชร์เรื่องราวนี้",
-      ctaTitle: "เคยได้ของคืนผ่านระบบของเราไหม?",
-      ctaDesc: "ติดต่อผู้ดูแลระบบเพื่อแบ่งปันเรื่องราวดีๆ ให้คนในพื้นที่ได้เห็น",
-      ctaBtn: "ติดต่อผู้ดูแลระบบ",
-    },
     contact: {
       title: "จุดนัดรับสาธารณะ & เบอร์ฉุกเฉิน",
       subtitle:
@@ -631,7 +605,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     nav: {
       search: "Search Items",
       report: "Report Lost / Found",
-      stories: "Success Stories",
       contact: "Meetup Spots & Help",
       about: "About",
       admin: "Admin",
@@ -679,11 +652,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       statActive: "Active Cases",
       statLost: "Lost Items",
       statFound: "Found Items",
-      statStories: "Success Stories",
-      storiesPreviewTitle: "Recent Success Stories",
-      storiesPreviewSub: "Real recoveries via direct callback and unit drop-off notes",
-      readStory: "Read Story",
-      allStories: "All Success Stories",
+      latestEmptyTitle: "No lost or found items posted yet",
+      latestEmptySub: "Lost something or found an item? Publish the first report right away.",
+      latestEmptyCta: "Report Lost / Found",
     },
     badges: {
       lost: "Lost",
@@ -904,16 +875,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         "Confirm hidden identifying details (lock screen, inside contents, serial number) before releasing the item.",
       ],
       clickToZoom: "Click image to view full size",
-    },
-    stories: {
-      title: "Success Stories",
-      subtitle: "Real recoveries from finder-kept callbacks and unit drop-off notes",
-      allTags: "All Tags",
-      backToStories: "Back to Success Stories",
-      shareStory: "Share Story",
-      ctaTitle: "Recovered an item through LOFO Hub?",
-      ctaDesc: "Reach out to our moderators to share your recovery story.",
-      ctaBtn: "Contact Admin",
     },
     contact: {
       title: "Safe Meetup Spots & Emergency Help",

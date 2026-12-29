@@ -16,7 +16,7 @@ export default async function AboutPage({
   if (!isValidLocale(locale)) notFound();
 
   const t = getDictionary(locale);
-  const stats = getPlatformStats();
+  const stats = await getPlatformStats();
 
   return (
     <div>

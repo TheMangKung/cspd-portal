@@ -16,6 +16,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Package,
   Phone,
   Radio,
   RotateCcw,
@@ -88,8 +89,7 @@ export function ItemDetailClient({
   const [manageError, setManageError] = useState("");
   const [manageNotice, setManageNotice] = useState("");
 
-  const images =
-    item.images.length > 0 ? item.images : ["/sample-items/navy-backpack.svg"];
+  const images = item.images;
   const zoneObj = SITE_CONFIG.defaultZones.find((z) => z.id === item.zone);
   const hasTracking = item.trackingService && item.trackingService !== "none";
   const isKeeper = item.type === "found" && item.custodyMode === "keeper";
@@ -310,21 +310,27 @@ export function ItemDetailClient({
 
           {/* Image Viewer */}
           <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(true)}
-              className="group relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 block cursor-zoom-in"
-            >
-              <img
-                src={images[activeImg]}
-                alt={item.title}
-                className="w-full h-full object-contain"
-              />
-              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-950/75 text-white border border-white/15">
-                <ZoomIn className="w-3.5 h-3.5" />
-                {t.item.clickToZoom}
-              </span>
-            </button>
+            {images.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                className="group relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 block cursor-zoom-in"
+              >
+                <img
+                  src={images[activeImg]}
+                  alt={item.title}
+                  className="w-full h-full object-contain"
+                />
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-950/75 text-white border border-white/15">
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  {t.item.clickToZoom}
+                </span>
+              </button>
+            ) : (
+              <div className="w-full aspect-[16/10] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900/70 flex items-center justify-center text-slate-500">
+                <Package className="w-12 h-12" />
+              </div>
+            )}
 
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">
@@ -777,7 +783,7 @@ export function ItemDetailClient({
       )}
 
       {/* Full-Size Lightbox */}
-      {lightboxOpen && (
+      {lightboxOpen && images.length > 0 && (
         <div
           onClick={() => setLightboxOpen(false)}
           className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"

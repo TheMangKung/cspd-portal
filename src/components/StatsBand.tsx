@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Clock,
   FileSearch,
-  HeartHandshake,
   PackageCheck,
 } from "lucide-react";
 import type { Locale } from "@/config/site";
@@ -55,13 +54,6 @@ export function StatsBand({
       accent: "text-sky-600 dark:text-sky-400",
       ring: "border-sky-200/80 dark:border-sky-500/25 bg-sky-50/50 dark:bg-sky-950/20",
     },
-    {
-      label: t.home.statStories,
-      value: stats.successStories,
-      icon: HeartHandshake,
-      accent: "text-fuchsia-600 dark:text-fuchsia-400",
-      ring: "border-fuchsia-200/80 dark:border-fuchsia-500/25 bg-fuchsia-50/50 dark:bg-fuchsia-950/20",
-    },
   ];
 
   return (
@@ -76,7 +68,7 @@ export function StatsBand({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {cards.map((c) => {
             const Icon = c.icon;
             return (

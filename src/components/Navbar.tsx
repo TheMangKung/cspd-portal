@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FileText,
-  HeartHandshake,
   Home,
   Mail,
   Menu,
@@ -66,12 +65,6 @@ export function Navbar({ locale }: { locale: Locale }) {
       href: `/lofo/${locale}/report`,
       label: t.nav.report,
       icon: PlusCircle,
-      exactHome: false,
-    },
-    {
-      href: `/lofo/${locale}/success-stories`,
-      label: t.nav.stories,
-      icon: HeartHandshake,
       exactHome: false,
     },
   ];
@@ -274,7 +267,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                 {t.nav.about}
               </Link>
               <Link
-                href="/lofo/admin"
+                href="/admin"
                 onClick={() => setMobileOpen(false)}
                 className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-800 dark:text-blue-300 border border-slate-700"
               >

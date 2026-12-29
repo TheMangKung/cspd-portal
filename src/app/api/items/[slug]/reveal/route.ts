@@ -9,7 +9,7 @@ export async function POST(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const item = getItemBySlug(slug);
+  const item = await getItemBySlug(slug);
   if (!item || item.status === "archived") {
     return NextResponse.json({ error: "Item not found" }, { status: 404 });
   }
@@ -37,7 +37,7 @@ export async function POST(
     }
 
     const ipHint = req.headers.get("x-forwarded-for") || "local";
-    recordClaimReveal(item.id, ipHint);
+    await recordClaimReveal(item.id, ipHint);
 
     return NextResponse.json({
       contact: {

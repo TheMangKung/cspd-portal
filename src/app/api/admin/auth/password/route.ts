@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const row = getAdminByUsername(officer.username);
+    const row = await getAdminByUsername(officer.username);
     if (!row || !verifyPassword(currentPassword, row.password_hash)) {
       return NextResponse.json(
         { error: "Current password is incorrect." },
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    updateAdminPassword(officer.id, newPassword);
+    await updateAdminPassword(officer.id, newPassword);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Password update failed." }, { status: 400 });

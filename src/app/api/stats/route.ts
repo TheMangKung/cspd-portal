@@ -4,6 +4,6 @@ import { getPlatformStats } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const stats = getPlatformStats();
+  const stats = await getPlatformStats();
   return NextResponse.json(stats);
 }

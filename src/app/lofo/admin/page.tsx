@@ -1,9 +1,5 @@
-import { getAuthenticatedOfficer } from "@/lib/auth";
-import { AdminDashboardClient } from "@/components/AdminDashboardClient";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminPage() {
-  const officer = await getAuthenticatedOfficer();
-  return <AdminDashboardClient initialOfficer={officer} />;
+export default function LofoAdminRedirectPage() {
+  redirect("/admin");
 }

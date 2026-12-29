@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, Calendar, Hand, Lock, MapPin, Radio } from "lucide-react";
+import { Building2, Calendar, Hand, Lock, MapPin, Package, Radio } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getSubCategoryEmoji, getSubCategoryLabel } from "@/lib/categories";
 import type { PublicItemRecord } from "@/lib/db";
@@ -26,7 +26,7 @@ export function ItemCard({
       ? zoneObj.th
       : zoneObj.en
     : item.zone;
-  const cover = item.images[0] || "/sample-items/navy-backpack.svg";
+  const cover = item.images[0] || "";
   const hasTracking = item.trackingService && item.trackingService !== "none";
   const isKeeper =
     item.status !== "returned" &&
@@ -44,12 +44,18 @@ export function ItemCard({
         href={`/lofo/${locale}/item/${item.slug}`}
         className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden block"
       >
-        <img
-          src={cover}
-          alt={item.title}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
+        {cover ? (
+          <img
+            src={cover}
+            alt={item.title}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-slate-800/70 text-slate-500">
+            <Package className="w-10 h-10" />
+          </div>
+        )}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {item.status === "returned" ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-sm">

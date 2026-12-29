@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import mysql, { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import { hashPassword, verifyPassword } from "@/lib/auth";
 
 export type ItemType = "lost" | "found";
@@ -52,30 +53,12 @@ export interface PublicItemRecord
   maskedHint: string;
 }
 
-export interface SuccessStoryRecord {
-  id: number;
-  slug: string;
-  titleTh: string;
-  titleEn: string;
-  summaryTh: string;
-  summaryEn: string;
-  bodyTh: string;
-  bodyEn: string;
-  locationTh: string;
-  locationEn: string;
-  tags: string[];
-  images: string[];
-  storyDate: string;
-  createdAt: string;
-}
-
 export interface PlatformStats {
   totalCases: number;
   successfulReturns: number;
   activeCases: number;
   lostItems: number;
   foundItems: number;
-  successStories: number;
   pendingCases: number;
 }
 
@@ -85,6 +68,15 @@ export interface AdminUserRow {
   display_name: string;
   role: string;
   password_hash: string;
+  created_at?: string;
+}
+
+export interface AdminUserPublic {
+  id: number;
+  username: string;
+  displayName: string;
+  role: string;
+  createdAt: string;
 }
 
 interface RawItemRow {
@@ -119,24 +111,287 @@ interface RawItemRow {
   returned_at: string | null;
 }
 
-interface RawStoryRow {
-  id: number;
-  slug: string;
-  title_th: string;
-  title_en: string;
-  summary_th: string;
-  summary_en: string;
-  body_th: string;
-  body_en: string;
-  location_th: string;
-  location_en: string;
-  tags_json: string;
-  images_json: string;
-  story_date: string;
-  created_at: string;
+type SqlParam = string | number | null;
+
+const globalForDb = globalThis as unknown as {
+  __lofoSqlite?: DatabaseSync;
+  __lofoMysqlPool?: Pool;
+  __lofoDbInit?: Promise<void>;
+  __lofoDbEngine?: "mysql" | "sqlite";
+};
+
+function isMysqlConfigured(): boolean {
+  return Boolean(
+    (process.env.MYSQL_HOST && process.env.MYSQL_HOST.trim() !== "") ||
+      (process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== "")
+  );
 }
 
-const globalForDb = globalThis as unknown as { __lofoDb?: DatabaseSync };
+export function getDatabaseEngine(): { engine: "mysql" | "sqlite"; label: string } {
+  if (isMysqlConfigured()) {
+    const dbName = process.env.MYSQL_DATABASE?.trim() || "wusab_cspd";
+    return { engine: "mysql", label: `MySQL (${dbName})` };
+  }
+  return { engine: "sqlite", label: "SQLite (local)" };
+}
+
+function getMysqlPool(): Pool {
+  if (!globalForDb.__lofoMysqlPool) {
+    const dbUrl = process.env.DATABASE_URL?.trim();
+    if (dbUrl) {
+      globalForDb.__lofoMysqlPool = mysql.createPool({
+        uri: dbUrl,
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0,
+        charset: "utf8mb4",
+        enableKeepAlive: true,
+      });
+    } else {
+      globalForDb.__lofoMysqlPool = mysql.createPool({
+        host: process.env.MYSQL_HOST?.trim() || "127.0.0.1",
+        port: Number(process.env.MYSQL_PORT || 3306),
+        user: process.env.MYSQL_USER?.trim() || "wusab_cspd_user",
+        password: process.env.MYSQL_PASSWORD ?? "",
+        database: process.env.MYSQL_DATABASE?.trim() || "wusab_cspd",
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0,
+        charset: "utf8mb4",
+        enableKeepAlive: true,
+      });
+    }
+  }
+  return globalForDb.__lofoMysqlPool;
+}
+
+function getSqliteDb(): DatabaseSync {
+  if (!globalForDb.__lofoSqlite) {
+    const dataDir = path.join(process.cwd(), "data");
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    const dbPath = path.join(dataDir, "lofo.sqlite");
+    globalForDb.__lofoSqlite = new DatabaseSync(dbPath);
+  }
+  return globalForDb.__lofoSqlite;
+}
+
+async function initMysqlSchema(pool: Pool): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS items (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      slug VARCHAR(191) UNIQUE NOT NULL,
+      type VARCHAR(16) NOT NULL,
+      status VARCHAR(16) NOT NULL DEFAULT 'active',
+      custody_mode VARCHAR(16) NOT NULL DEFAULT 'none',
+      deposit_unit VARCHAR(255) NOT NULL DEFAULT '',
+      title VARCHAR(500) NOT NULL,
+      description TEXT NOT NULL,
+      zone VARCHAR(100) NOT NULL DEFAULT '',
+      location VARCHAR(500) NOT NULL DEFAULT '',
+      event_date VARCHAR(32) NOT NULL,
+      categories_json TEXT NOT NULL,
+      images_json TEXT NOT NULL,
+      tracking_service VARCHAR(64) NOT NULL DEFAULT 'none',
+      tracking_note TEXT NOT NULL,
+      reported_to_desk TINYINT(1) NOT NULL DEFAULT 0,
+      desk_reference VARCHAR(255) NOT NULL DEFAULT '',
+      reporter_name VARCHAR(255) NOT NULL DEFAULT '',
+      contact_phone VARCHAR(100) NOT NULL DEFAULT '',
+      contact_line VARCHAR(100) NOT NULL DEFAULT '',
+      contact_email VARCHAR(255) NOT NULL DEFAULT '',
+      contact_hours VARCHAR(255) NOT NULL DEFAULT '',
+      verification_hint TEXT NOT NULL,
+      preferred_contact VARCHAR(32) NOT NULL DEFAULT 'phone',
+      manage_pin_hash VARCHAR(255) NOT NULL DEFAULT '',
+      handover_note TEXT NOT NULL,
+      created_at VARCHAR(64) NOT NULL,
+      updated_at VARCHAR(64) NOT NULL,
+      returned_at VARCHAR(64) NULL,
+      INDEX idx_items_status_date (status, event_date),
+      INDEX idx_items_type (type),
+      INDEX idx_items_zone (zone)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      username VARCHAR(100) UNIQUE NOT NULL,
+      display_name VARCHAR(255) NOT NULL,
+      role VARCHAR(50) NOT NULL DEFAULT 'officer',
+      password_hash VARCHAR(255) NOT NULL,
+      created_at VARCHAR(64) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS claim_reveals (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      item_id INT NOT NULL,
+      ip_hint VARCHAR(255) NOT NULL DEFAULT '',
+      revealed_at VARCHAR(64) NOT NULL,
+      INDEX idx_reveals_item (item_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+}
+
+function initSqliteSchema(db: DatabaseSync): void {
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT UNIQUE NOT NULL,
+      type TEXT NOT NULL CHECK(type IN ('lost', 'found')),
+      status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'returned', 'pending', 'archived')),
+      custody_mode TEXT NOT NULL DEFAULT 'none' CHECK(custody_mode IN ('none', 'keeper', 'deposited')),
+      deposit_unit TEXT NOT NULL DEFAULT '',
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      zone TEXT NOT NULL DEFAULT '',
+      location TEXT NOT NULL,
+      event_date TEXT NOT NULL,
+      categories_json TEXT NOT NULL DEFAULT '[]',
+      images_json TEXT NOT NULL DEFAULT '[]',
+      tracking_service TEXT NOT NULL DEFAULT 'none',
+      tracking_note TEXT NOT NULL DEFAULT '',
+      reported_to_desk INTEGER NOT NULL DEFAULT 0,
+      desk_reference TEXT NOT NULL DEFAULT '',
+      reporter_name TEXT NOT NULL,
+      contact_phone TEXT NOT NULL DEFAULT '',
+      contact_line TEXT NOT NULL DEFAULT '',
+      contact_email TEXT NOT NULL DEFAULT '',
+      contact_hours TEXT NOT NULL DEFAULT '',
+      verification_hint TEXT NOT NULL DEFAULT '',
+      preferred_contact TEXT NOT NULL DEFAULT 'phone',
+      manage_pin_hash TEXT NOT NULL DEFAULT '',
+      handover_note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      returned_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_items_status_date ON items(status, event_date DESC);
+    CREATE INDEX IF NOT EXISTS idx_items_type ON items(type);
+    CREATE INDEX IF NOT EXISTS idx_items_zone ON items(zone);
+
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT UNIQUE NOT NULL,
+      display_name TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'officer',
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS claim_reveals (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_id INTEGER NOT NULL,
+      ip_hint TEXT NOT NULL DEFAULT '',
+      revealed_at TEXT NOT NULL
+    );
+  `);
+
+  const cols = db
+    .prepare("PRAGMA table_info(items)")
+    .all() as unknown as { name: string }[];
+  const colSet = new Set(cols.map((c) => c.name));
+  const addColumnIfMissing = (name: string, ddl: string) => {
+    if (!colSet.has(name)) {
+      db.exec(`ALTER TABLE items ADD COLUMN ${ddl};`);
+    }
+  };
+  addColumnIfMissing("custody_mode", "custody_mode TEXT NOT NULL DEFAULT 'none'");
+  addColumnIfMissing("deposit_unit", "deposit_unit TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing("contact_hours", "contact_hours TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing("verification_hint", "verification_hint TEXT NOT NULL DEFAULT ''");
+  addColumnIfMissing("manage_pin_hash", "manage_pin_hash TEXT NOT NULL DEFAULT ''");
+}
+
+async function ensureInitialized(): Promise<"mysql" | "sqlite"> {
+  const targetEngine: "mysql" | "sqlite" = isMysqlConfigured() ? "mysql" : "sqlite";
+  if (globalForDb.__lofoDbEngine !== targetEngine) {
+    globalForDb.__lofoDbInit = undefined;
+    globalForDb.__lofoDbEngine = targetEngine;
+  }
+
+  if (!globalForDb.__lofoDbInit) {
+    globalForDb.__lofoDbInit = (async () => {
+      const nowIso = new Date().toISOString();
+      if (targetEngine === "mysql") {
+        const pool = getMysqlPool();
+        await initMysqlSchema(pool);
+        const [rows] = await pool.query<RowDataPacket[]>(
+          "SELECT COUNT(*) AS c FROM admin_users"
+        );
+        const adminCount = Number(rows[0]?.c ?? 0);
+        if (adminCount === 0) {
+          await pool.query(
+            "INSERT INTO admin_users (username, display_name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+            ["admin", "Central Desk Officer", "admin", hashPassword("lofo2026"), nowIso]
+          );
+        }
+      } else {
+        const db = getSqliteDb();
+        initSqliteSchema(db);
+        const adminCount = Number(
+          (db.prepare("SELECT COUNT(*) AS c FROM admin_users").get() as { c: number }).c ?? 0
+        );
+        if (adminCount === 0) {
+          db.prepare(
+            "INSERT INTO admin_users (username, display_name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)"
+          ).run("admin", "Central Desk Officer", "admin", hashPassword("lofo2026"), nowIso);
+        }
+      }
+    })().catch((err) => {
+      globalForDb.__lofoDbInit = undefined;
+      throw err;
+    });
+  }
+
+  await globalForDb.__lofoDbInit;
+  return targetEngine;
+}
+
+async function queryRows<T>(sql: string, params: SqlParam[] = []): Promise<T[]> {
+  const engine = await ensureInitialized();
+  if (engine === "mysql") {
+    const [rows] = await getMysqlPool().query<RowDataPacket[]>(sql, params);
+    return rows as unknown as T[];
+  }
+  return getSqliteDb()
+    .prepare(sql)
+    .all(...params) as unknown as T[];
+}
+
+async function queryOne<T>(sql: string, params: SqlParam[] = []): Promise<T | null> {
+  const rows = await queryRows<T>(sql, params);
+  return rows[0] ?? null;
+}
+
+async function execWrite(
+  sql: string,
+  params: SqlParam[] = []
+): Promise<{ insertId: number; affectedRows: number }> {
+  const engine = await ensureInitialized();
+  if (engine === "mysql") {
+    const [result] = await getMysqlPool().query<ResultSetHeader>(sql, params);
+    return {
+      insertId: Number(result.insertId || 0),
+      affectedRows: Number(result.affectedRows || 0),
+    };
+  }
+  const result = getSqliteDb()
+    .prepare(sql)
+    .run(...params);
+  return {
+    insertId: Number(result.lastInsertRowid || 0),
+    affectedRows: Number(result.changes || 0),
+  };
+}
 
 function safeJsonArray(value: string): string[] {
   try {
@@ -157,7 +412,7 @@ function mapItemRow(row: RawItemRow): ItemRecord {
   const type: ItemType = row.type === "found" ? "found" : "lost";
   const custodyMode = normalizeCustodyMode(type, row.custody_mode);
   return {
-    id: row.id,
+    id: Number(row.id),
     slug: row.slug,
     type,
     status: (row.status as ItemStatus) || "active",
@@ -165,8 +420,8 @@ function mapItemRow(row: RawItemRow): ItemRecord {
     depositUnit: row.deposit_unit || "",
     title: row.title,
     description: row.description,
-    zone: row.zone,
-    location: row.location,
+    zone: row.zone || "",
+    location: row.location || "",
     eventDate: row.event_date,
     categories: safeJsonArray(row.categories_json),
     images: safeJsonArray(row.images_json),
@@ -174,7 +429,7 @@ function mapItemRow(row: RawItemRow): ItemRecord {
     trackingNote: row.tracking_note || "",
     reportedToDesk: custodyMode === "deposited" || Boolean(row.reported_to_desk),
     deskReference: row.desk_reference || "",
-    reporterName: row.reporter_name,
+    reporterName: row.reporter_name || "",
     contactPhone: row.contact_phone || "",
     contactLine: row.contact_line || "",
     contactEmail: row.contact_email || "",
@@ -185,7 +440,7 @@ function mapItemRow(row: RawItemRow): ItemRecord {
     handoverNote: row.handover_note || "",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    returnedAt: row.returned_at,
+    returnedAt: row.returned_at || null,
   };
 }
 
@@ -229,569 +484,28 @@ export function toPublicItem(item: ItemRecord): PublicItemRecord {
   };
 }
 
-function mapStoryRow(row: RawStoryRow): SuccessStoryRecord {
-  return {
-    id: row.id,
-    slug: row.slug,
-    titleTh: row.title_th,
-    titleEn: row.title_en,
-    summaryTh: row.summary_th,
-    summaryEn: row.summary_en,
-    bodyTh: row.body_th,
-    bodyEn: row.body_en,
-    locationTh: row.location_th,
-    locationEn: row.location_en,
-    tags: safeJsonArray(row.tags_json),
-    images: safeJsonArray(row.images_json),
-    storyDate: row.story_date,
-    createdAt: row.created_at,
-  };
-}
-
-function initSchema(db: DatabaseSync): void {
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
-
-    CREATE TABLE IF NOT EXISTS items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT UNIQUE NOT NULL,
-      type TEXT NOT NULL CHECK(type IN ('lost', 'found')),
-      status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'returned', 'pending', 'archived')),
-      custody_mode TEXT NOT NULL DEFAULT 'none' CHECK(custody_mode IN ('none', 'keeper', 'deposited')),
-      deposit_unit TEXT NOT NULL DEFAULT '',
-      title TEXT NOT NULL,
-      description TEXT NOT NULL,
-      zone TEXT NOT NULL DEFAULT '',
-      location TEXT NOT NULL,
-      event_date TEXT NOT NULL,
-      categories_json TEXT NOT NULL DEFAULT '[]',
-      images_json TEXT NOT NULL DEFAULT '[]',
-      tracking_service TEXT NOT NULL DEFAULT 'none',
-      tracking_note TEXT NOT NULL DEFAULT '',
-      reported_to_desk INTEGER NOT NULL DEFAULT 0,
-      desk_reference TEXT NOT NULL DEFAULT '',
-      reporter_name TEXT NOT NULL,
-      contact_phone TEXT NOT NULL DEFAULT '',
-      contact_line TEXT NOT NULL DEFAULT '',
-      contact_email TEXT NOT NULL DEFAULT '',
-      contact_hours TEXT NOT NULL DEFAULT '',
-      verification_hint TEXT NOT NULL DEFAULT '',
-      preferred_contact TEXT NOT NULL DEFAULT 'phone',
-      manage_pin_hash TEXT NOT NULL DEFAULT '',
-      handover_note TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      returned_at TEXT
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_items_status_date ON items(status, event_date DESC);
-    CREATE INDEX IF NOT EXISTS idx_items_type ON items(type);
-    CREATE INDEX IF NOT EXISTS idx_items_zone ON items(zone);
-
-    CREATE TABLE IF NOT EXISTS success_stories (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT UNIQUE NOT NULL,
-      title_th TEXT NOT NULL,
-      title_en TEXT NOT NULL,
-      summary_th TEXT NOT NULL,
-      summary_en TEXT NOT NULL,
-      body_th TEXT NOT NULL,
-      body_en TEXT NOT NULL,
-      location_th TEXT NOT NULL,
-      location_en TEXT NOT NULL,
-      tags_json TEXT NOT NULL DEFAULT '[]',
-      images_json TEXT NOT NULL DEFAULT '[]',
-      story_date TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS admin_users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT UNIQUE NOT NULL,
-      display_name TEXT NOT NULL,
-      role TEXT NOT NULL DEFAULT 'officer',
-      password_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS claim_reveals (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      item_id INTEGER NOT NULL,
-      ip_hint TEXT NOT NULL DEFAULT '',
-      revealed_at TEXT NOT NULL
-    );
-  `);
-
-  // Idempotent migration for existing databases created before Keeper/Drop-off update
-  const cols = db
-    .prepare("PRAGMA table_info(items)")
-    .all() as unknown as { name: string }[];
-  const colSet = new Set(cols.map((c) => c.name));
-  const addColumnIfMissing = (name: string, ddl: string) => {
-    if (!colSet.has(name)) {
-      db.exec(`ALTER TABLE items ADD COLUMN ${ddl};`);
-    }
-  };
-  addColumnIfMissing("custody_mode", "custody_mode TEXT NOT NULL DEFAULT 'none'");
-  addColumnIfMissing("deposit_unit", "deposit_unit TEXT NOT NULL DEFAULT ''");
-  addColumnIfMissing("contact_hours", "contact_hours TEXT NOT NULL DEFAULT ''");
-  addColumnIfMissing("verification_hint", "verification_hint TEXT NOT NULL DEFAULT ''");
-  addColumnIfMissing("manage_pin_hash", "manage_pin_hash TEXT NOT NULL DEFAULT ''");
-}
-
-function seedDatabase(db: DatabaseSync): void {
-  const nowIso = new Date().toISOString();
-
-  // Seed default Officer account
-  const adminCount = (
-    db.prepare("SELECT COUNT(*) as c FROM admin_users").get() as { c: number }
-  ).c;
-  if (adminCount === 0) {
-    db.prepare(
-      "INSERT INTO admin_users (username, display_name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)"
-    ).run("admin", "Central Desk Officer", "admin", hashPassword("lofo2026"), nowIso);
-  }
-
-  // Seed realistic Lost & Found items
-  const itemCount = (
-    db.prepare("SELECT COUNT(*) as c FROM items").get() as { c: number }
-  ).c;
-
-  if (itemCount === 0) {
-    const today = new Date();
-    const daysAgo = (d: number) => {
-      const dt = new Date(today.getTime() - d * 86400000);
-      return dt.toISOString().slice(0, 10);
-    };
-    const isoAgo = (d: number) => new Date(today.getTime() - d * 86400000).toISOString();
-
-    const defaultSeedPinHash = hashPassword("1234");
-    const sampleItems = [
-      {
-        slug: "airpods-pro-olive-case-a1f2",
-        type: "found",
-        status: "active",
-        custodyMode: "keeper",
-        depositUnit: "",
-        title: "AirPods Pro 2 เคสซิลิโคนสีเขียวมะกอก / AirPods Pro in Olive Case",
-        description:
-          "พบวางลืมไว้บนโต๊ะอ่านหนังสือ โซนปลั๊กไฟติดหน้าต่าง ผมเก็บไว้กับตัวเรียบร้อยครับ (ไม่ระบุสถานที่เก็บบนเว็บ) เจ้าของสามารถติดต่อกลับเพื่อยืนยันและนัดรับคืนในจุดสาธารณะได้เลย",
-        zone: "library",
-        location: "ห้องสมุด ชั้น 3 โซนเงียบ",
-        eventDate: daysAgo(0),
-        categories: ["earbuds"],
-        images: ["/sample-items/airpods-case.svg"],
-        trackingService: "apple_find_my",
-        trackingNote: "ผู้เก็บได้เปิดดูแลรักษาไว้กับตัว — ติดต่อกลับเพื่อยืนยันความเป็นเจ้าของ",
-        reportedToDesk: 0,
-        deskReference: "",
-        reporterName: "คุณต้น (Ton)",
-        contactPhone: "086-555-1160",
-        contactLine: "ton.finder",
-        contactEmail: "",
-        contactHours: "09:00 – 20:30 น.",
-        verificationHint: "กรุณาแจ้งชื่ออุปกรณ์ที่ขึ้นตอนเชื่อมต่อ Bluetooth หรือพวงกุญแจที่ห้อยไว้",
-        preferredContact: "phone",
-        handoverNote: "",
-        createdAt: isoAgo(0),
-        returnedAt: null,
-      },
-      {
-        slug: "brown-leather-wallet-c8e4",
-        type: "lost",
-        status: "active",
-        custodyMode: "none",
-        depositUnit: "",
-        title: "กระเป๋าสตางค์หนังสีน้ำตาลเข้ม (มีบัตรประจำตัวและคีย์การ์ด)",
-        description:
-          "ทำหล่นระหว่างเดินจากศูนย์อาหารชั้น 2 ไปอาคารจอดรถ ด้านในมีคีย์การ์ดอาคาร บัตรสมาชิก และเงินสดจำนวนหนึ่ง หากผู้ใดเก็บไว้กับตัวหรือนำไปฝากไว้ที่ใด รบกวนติดต่อกลับด่วนครับ มีสินน้ำใจให้",
-        zone: "food-court",
-        location: "ทางเชื่อมศูนย์อาหารชั้น 2 ไปลิฟต์ฝั่งอาคารจอดรถ",
-        eventDate: daysAgo(1),
-        categories: ["wallet", "key_card", "student_staff_id"],
-        images: ["/sample-items/leather-wallet.svg"],
-        trackingService: "none",
-        trackingNote: "",
-        reportedToDesk: 0,
-        deskReference: "",
-        reporterName: "คุณณัฐพล (Natthaphon)",
-        contactPhone: "089-555-2418",
-        contactLine: "nat.k_99",
-        contactEmail: "natthaphon@example.org",
-        contactHours: "ตลอดเวลา / Anytime 08:00 – 22:00 น.",
-        verificationHint: "",
-        preferredContact: "phone",
-        handoverNote: "",
-        createdAt: isoAgo(1),
-        returnedAt: null,
-      },
-      {
-        slug: "macbook-air-sleeve-grey-9d31",
-        type: "found",
-        status: "active",
-        custodyMode: "deposited",
-        depositUnit: "ห้องประชาสัมพันธ์ อาคารหอประชุมใหญ่ ชั้น 1",
-        title: "ซองใส่โน้ตบุ๊กสีเทา พร้อมสายชาร์จ USB-C / Grey Laptop Sleeve & Charger",
-        description:
-          "พบวางไว้ใต้เก้าอี้หลังจบงานสัมมนาช่วงบ่าย เนื่องจากไม่สะดวกถือไว้กับตัว จึงนำไปฝากไว้ที่ห้องประชาสัมพันธ์อาคารหอประชุมใหญ่ ชั้น 1 เรียบร้อยแล้วครับ",
-        zone: "auditorium",
-        location: "หอประชุมใหญ่ แถวที่นั่ง G ฝั่งขวา",
-        eventDate: daysAgo(2),
-        categories: ["laptop", "tablet", "charger_powerbank"],
-        images: ["/sample-items/laptop-sleeve.svg"],
-        trackingService: "apple_find_my",
-        trackingNote: "มีแจ้งเตือนโหมดสูญหายบนหน้าจอ",
-        reportedToDesk: 1,
-        deskReference: "รับฝากโดย พี่สมชาย (08:30–17:30 น.)",
-        reporterName: "คุณเมย์ (May)",
-        contactPhone: "082-000-1155",
-        contactLine: "may.event",
-        contactEmail: "",
-        contactHours: "08:30 – 17:30 น.",
-        verificationHint: "",
-        preferredContact: "phone",
-        handoverNote: "",
-        createdAt: isoAgo(2),
-        returnedAt: null,
-      },
-      {
-        slug: "car-key-airtag-fob-4b20",
-        type: "lost",
-        status: "active",
-        custodyMode: "none",
-        depositUnit: "",
-        title: "พวงกุญแจรถยนต์ Honda พร้อมเคส AirTag สีน้ำเงิน",
-        description:
-          "ทำหล่นบริเวณลานจอดรถชั้น B1 ช่องจอดใกล้ทางเข้าลิฟต์ ตัวพวงกุญแจห้อย AirTag เคสซิลิโคนสีกรมท่าและคีย์การ์ดไม้กั้นรถ ใครเจอเก็บไว้รบกวนโทรแจ้งกลับได้เลยครับ",
-        zone: "parking",
-        location: "อาคารจอดรถชั้น B1 โซนเสา C4",
-        eventDate: daysAgo(2),
-        categories: ["car_key", "keys"],
-        images: ["/sample-items/car-key-airtag.svg"],
-        trackingService: "apple_find_my",
-        trackingNote: "ตำแหน่ง Find My ล่าสุดขึ้นใกล้อาคารจอดรถฝั่งเหนือ",
-        reportedToDesk: 0,
-        deskReference: "",
-        reporterName: "คุณพิมพ์ชนก (Pim)",
-        contactPhone: "081-442-8910",
-        contactLine: "pimchanok.p",
-        contactEmail: "",
-        contactHours: "08:00 – 21:00 น.",
-        verificationHint: "",
-        preferredContact: "line",
-        handoverNote: "",
-        createdAt: isoAgo(2),
-        returnedAt: null,
-      },
-      {
-        slug: "id-card-blue-lanyard-7e11",
-        type: "found",
-        status: "active",
-        custodyMode: "deposited",
-        depositUnit: "ป้อม รปภ. ประตูหลักฝั่งตะวันตก (เปิด 24 ชม.)",
-        title: "บัตรประจำตัวพร้อมสายคล้องคอสีน้ำเงิน (เบลอข้อมูลส่วนตัวแล้ว)",
-        description:
-          "เก็บได้บริเวณจุดรอรถรับส่งหน้าประตูใหญ่ ใช้เครื่องมือเบลอเลขบัตรและชื่อในภาพเรียบร้อยแล้ว นำไปฝากไว้ที่ป้อม รปภ. ประตูหลักฝั่งตะวันตก เจ้าของสามารถนำหลักฐานไปติดต่อรับได้ครับ",
-        zone: "shuttle",
-        location: "ป้ายรอรถรับส่งภายใน หน้าประตูหลักฝั่งตะวันตก",
-        eventDate: daysAgo(3),
-        categories: ["student_staff_id", "lanyard", "key_card"],
-        images: ["/sample-items/blurred-id-card.svg"],
-        trackingService: "none",
-        trackingNote: "",
-        reportedToDesk: 1,
-        deskReference: "ฝากไว้กับ รปภ. เวรบ่าย (Ref #G-084)",
-        reporterName: "ผู้พบเห็น (Passerby)",
-        contactPhone: "02-000-1910",
-        contactLine: "",
-        contactEmail: "",
-        contactHours: "ติดต่อป้อม รปภ. ได้ตลอด 24 ชม.",
-        verificationHint: "",
-        preferredContact: "phone",
-        handoverNote: "",
-        createdAt: isoAgo(3),
-        returnedAt: null,
-      },
-      {
-        slug: "titanium-glasses-case-3c55",
-        type: "lost",
-        status: "active",
-        custodyMode: "none",
-        depositUnit: "",
-        title: "แว่นสายตากรอบไทเทเนียมสีเงินในกล่องสีดำ / Rimless Glasses",
-        description:
-          "ลืมไว้ในห้องเปลี่ยนเสื้อผ้าหรือริมสนามแบดมินตันหลังเล่นกีฬาเสร็จ กล่องแว่นทรงแข็งสีดำด้าน มีผ้าเช็ดแว่นสีฟ้าด้านใน รบกวนติดต่อกลับทางอีเมลหรือโทรได้เลยครับ",
-        zone: "sports",
-        location: "ศูนย์กีฬา สนามในร่มคอร์ต 2 / ห้องล็อกเกอร์ชาย",
-        eventDate: daysAgo(4),
-        categories: ["glasses"],
-        images: ["/sample-items/eyeglasses.svg"],
-        trackingService: "none",
-        trackingNote: "",
-        reportedToDesk: 0,
-        deskReference: "",
-        reporterName: "Alex Rivera",
-        contactPhone: "092-310-7745",
-        contactLine: "",
-        contactEmail: "alex.rivera@example.org",
-        contactHours: "10:00 – 20:00",
-        verificationHint: "",
-        preferredContact: "email",
-        handoverNote: "",
-        createdAt: isoAgo(4),
-        returnedAt: null,
-      },
-      {
-        slug: "navy-backpack-tile-88af",
-        type: "found",
-        status: "returned",
-        custodyMode: "keeper",
-        depositUnit: "",
-        title: "กระเป๋าเป้สีกรมท่า พร้อมขวดน้ำสแตนเลสและสมุดบันทึก",
-        description:
-          "ผู้พบเก็บกระเป๋าเป้ไว้ดูแลกับตัวและลงประกาศในระบบพร้อมเบอร์ติดต่อกลับ เจ้าของโทรกลับมายืนยันรายละเอียดและนัดรับคืนในโถงอาคารหลักเรียบร้อยแล้วครับ",
-        zone: "main-lobby",
-        location: "โถงต้อนรับชั้น 1 โซนที่นั่งพักคอย",
-        eventDate: daysAgo(6),
-        categories: ["backpack", "water_bottle", "books"],
-        images: ["/sample-items/navy-backpack.svg"],
-        trackingService: "tile",
-        trackingNote: "ส่งคืนเรียบร้อยแล้ว",
-        reportedToDesk: 0,
-        deskReference: "",
-        reporterName: "คุณนนท์ (Non)",
-        contactPhone: "085-000-1155",
-        contactLine: "@lofohub",
-        contactEmail: "",
-        contactHours: "09:00 – 19:00 น.",
-        verificationHint: "แจ้งสีขวดน้ำและชื่อบนปกสมุด",
-        preferredContact: "phone",
-        handoverNote: "เจ้าของยืนยันรายการของด้านในและนัดรับคืนที่โถงกลางชั้น 1 เรียบร้อยแล้ว",
-        createdAt: isoAgo(6),
-        returnedAt: isoAgo(5),
-      },
-      {
-        slug: "smartwatch-black-band-5d90",
-        type: "found",
-        status: "returned",
-        custodyMode: "deposited",
-        depositUnit: "โต๊ะต้อนรับอาคารพักอาศัยฝั่งตะวันออก",
-        title: "สมาร์ทวอทช์สายซิลิโคนสีดำ / Black Silicone Smartwatch",
-        description:
-          "พบตกอยู่ใกล้เครื่องชงกาแฟโซนล็อบบี้หอพัก จึงนำไปฝากไว้ที่โต๊ะต้อนรับอาคารพักอาศัยฝั่งตะวันออก เจ้าของไปยืนยันปลดล็อกหน้าจอและรับคืนเรียบร้อยแล้ว",
-        zone: "residence",
-        location: "ล็อบบี้อาคารพักอาศัยฝั่งตะวันออก",
-        eventDate: daysAgo(9),
-        categories: ["smartwatch"],
-        images: ["/sample-items/smartwatch.svg"],
-        trackingService: "samsung_smarttag",
-        trackingNote: "",
-        reportedToDesk: 1,
-        deskReference: "RES-2026-021",
-        reporterName: "ผู้พักอาศัยชั้น 4",
-        contactPhone: "084-000-1180",
-        contactLine: "",
-        contactEmail: "",
-        contactHours: "10:00 – 21:00 น.",
-        verificationHint: "",
-        preferredContact: "phone",
-        handoverNote: "ยืนยันหน้าจอและปลดล็อกอุปกรณ์รับคืนที่โต๊ะต้อนรับเรียบร้อย",
-        createdAt: isoAgo(9),
-        returnedAt: isoAgo(8),
-      },
-    ];
-
-    const insertItem = db.prepare(`
-      INSERT INTO items (
-        slug, type, status, custody_mode, deposit_unit, title, description, zone, location, event_date,
-        categories_json, images_json, tracking_service, tracking_note,
-        reported_to_desk, desk_reference, reporter_name,
-        contact_phone, contact_line, contact_email, contact_hours, verification_hint,
-        preferred_contact, manage_pin_hash, handover_note, created_at, updated_at, returned_at
-      ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-        ?, ?, ?, ?,
-        ?, ?, ?,
-        ?, ?, ?, ?, ?,
-        ?, ?, ?, ?, ?, ?
-      )
-    `);
-
-    for (const s of sampleItems) {
-      insertItem.run(
-        s.slug,
-        s.type,
-        s.status,
-        s.custodyMode,
-        s.depositUnit,
-        s.title,
-        s.description,
-        s.zone,
-        s.location,
-        s.eventDate,
-        JSON.stringify(s.categories),
-        JSON.stringify(s.images),
-        s.trackingService,
-        s.trackingNote,
-        s.reportedToDesk,
-        s.deskReference,
-        s.reporterName,
-        s.contactPhone,
-        s.contactLine,
-        s.contactEmail,
-        s.contactHours,
-        s.verificationHint,
-        s.preferredContact,
-        defaultSeedPinHash,
-        s.handoverNote,
-        s.createdAt,
-        s.createdAt,
-        s.returnedAt
-      );
-    }
-  }
-
-  // Seed Success Stories
-  const storyCount = (
-    db.prepare("SELECT COUNT(*) as c FROM success_stories").get() as { c: number }
-  ).c;
-
-  if (storyCount === 0) {
-    const today = new Date();
-    const daysAgo = (d: number) =>
-      new Date(today.getTime() - d * 86400000).toISOString().slice(0, 10);
-
-    const sampleStories = [
-      {
-        slug: "backpack-returned-within-3-hours",
-        titleTh: "เก็บไว้กับตัวแล้วเจ้าของโทรกลับมารับคืนใน 3 ชั่วโมง",
-        titleEn: "Kept With Finder & Returned by Direct Callback in 3 Hours",
-        summaryTh:
-          "ผู้พบเก็บกระเป๋าเป้สีกรมท่าไว้ดูแลกับตัวเองโดยไม่ระบุสถานที่เก็บ บนเว็บลงแค่ภาพคร่าวๆ และเบอร์ติดต่อกลับ จนเจ้าของโทรกลับมายืนยันและนัดรับคืนได้ในบ่ายวันเดียวกัน",
-        summaryEn:
-          "A helpful finder kept an unattended navy backpack safe without exposing where it was stored, posted a callback number, and reunited it with the owner that afternoon.",
-        bodyTh:
-          "เมื่อช่วงสายของวันอังคาร มีผู้หวังดีพบกระเป๋าเป้สีกรมท่าถูกวางทิ้งไว้บริเวณโซนที่นั่งพักคอยชั้น 1 จึงเก็บไว้ดูแลกับตัวชั่วคราวโดยไม่ต้องขนไปกองรวมที่เคาน์เตอร์กลาง และลงประกาศใน LOFO Hub โดยตั้งคำถามยืนยันเจ้าของและระบุช่วงเวลาสะดวกรับสายไว้\n\nเพียง 2 ชั่วโมงต่อมา เจ้าของกระเป๋าได้เข้ามาค้นหาในหน้า Search Items และกดยืนยันดูเบอร์ติดต่อกลับ จากนั้นโทรยืนยันสิ่งของด้านในและนัดรับคืนที่โถงอาคารหลักได้อย่างปลอดภัย ก่อนที่ผู้พบจะใช้รหัสเปิด/ปิดเคสกดปิดประกาศและซ่อนเบอร์โทรทันที",
-        bodyEn:
-          "On Tuesday morning, a helpful passerby found an unattended navy backpack in the Main Lobby. Rather than adding to a pile at one counter, they kept it safely, posted a listing without exposing the storage spot, and left a callback number with preferred hours.\n\nTwo hours later, the owner spotted the listing, unlocked the callback number after the quick anti-bot check, confirmed the contents inside, and met in a staffed public lobby. The finder then closed the case with their own passcode to hide their phone number immediately.",
-        locationTh: "โถงต้อนรับ / อาคารหลัก",
-        locationEn: "Main Lobby / Central Building",
-        tags: ["keeper-mode", "direct-callback", "same-day"],
-        images: ["/sample-items/story-handover.svg", "/sample-items/navy-backpack.svg"],
-        storyDate: daysAgo(5),
-      },
-      {
-        slug: "laptop-and-thesis-files-saved",
-        titleTh: "ฝากไว้ที่ห้องประชาสัมพันธ์แล้วแจ้งจุดรับไว้ชัดเจน",
-        titleEn: "Deposited at Reception Desk With Clear Pickup Note",
-        summaryTh:
-          "เมื่อไม่สะดวกเก็บซองโน้ตบุ๊กไว้กับตัว ผู้พบเลือกโหมด 'ฝากไว้ที่หน่วยงานแล้ว' พร้อมเขียนระบุชื่อหน่วยงานชัดเจน เจ้าของจึงไปยืนยันรับคืนได้ทันก่อนขึ้นนำเสนอผลงาน",
-        summaryEn:
-          "Unable to hold a laptop sleeve personally, the finder selected 'Deposited at Unit' and noted the exact reception office so the owner recovered it before presenting.",
-        bodyTh:
-          "หลังเสร็จสิ้นการสัมมนาช่วงเย็น ผู้เข้าร่วมงานพบซองใส่โน้ตบุ๊กวางอยู่ใต้เก้าอี้แถวหลัง เนื่องจากต้องรีบเดินทางต่อจึงนำไปฝากไว้ที่ห้องประชาสัมพันธ์อาคารหอประชุมใหญ่ และเลือกโหมด 'นำไปฝากไว้ที่หน่วยงานแล้ว' ใน LOFO Hub พร้อมเขียนชื่อห้องและช่วงเวลาทำการชัดเจน\n\nเช้าวันรุ่งขึ้นเจ้าของที่เพิ่งรู้ตัวได้ตรวจสอบผ่านหน้าค้นหาและตรงไปยังห้องประชาสัมพันธ์พร้อมหลักฐานซีเรียลนัมเบอร์เพื่อรับคืนได้ทันเวลา",
-        bodyEn:
-          "After an evening seminar, an attendee noticed a laptop sleeve beneath a rear seat. Since they had to leave right away, they dropped it at the Auditorium Reception Office and used LOFO Hub's 'Deposited at Unit' mode to record the exact office name.\n\nThe next morning, the owner found the post, verified the device serial number directly with reception staff, and recovered their presentation files on schedule.",
-        locationTh: "หอประชุม / ห้องสัมมนา",
-        locationEn: "Auditorium / Conference Hall",
-        tags: ["deposited-unit", "electronics", "fast-recovery"],
-        images: ["/sample-items/story-laptop.svg", "/sample-items/laptop-sleeve.svg"],
-        storyDate: daysAgo(11),
-      },
-      {
-        slug: "international-guest-passport-reunited",
-        titleTh: "เบลอข้อมูลบัตรก่อนโพสต์ ช่วยแขกต่างชาติได้เอกสารคืนก่อนขึ้นเครื่อง",
-        titleEn: "Privacy-Blurred Photo Reunited Overseas Guest With Passport",
-        summaryTh:
-          "ด้วยเครื่องมือเบลอข้อมูลสำคัญในตัวและระบบสองภาษาไทย–อังกฤษ ผู้พบเก็บพาสปอร์ตไว้กับตัวแล้วเปิดเบอร์ติดต่อกลับ ช่วยส่งคืนทันเวลาก่อนเดินทางไปสนามบิน",
-        summaryEn:
-          "Using the built-in photo blur tool and bilingual TH/EN interface, a finder safely held a lost passport and arranged a quick callback before airport check-in.",
-        bodyTh:
-          "แขกชาวต่างชาติที่มาเข้าร่วมงานประชุมทำซองใส่หนังสือเดินทางหล่นบริเวณโซนคาเฟ่ พนักงานเก็บไว้กับตัวและใช้เครื่องมือเบลอข้อมูลในตัวของ LOFO Hub ปิดเลขพาสปอร์ตและรูปถ่ายก่อนลงประกาศเป็นสองภาษา\n\nผู้ทำหายใช้มือถือเปิดเว็บ เปลี่ยนภาษาเป็น English และโทรติดต่อกลับได้โดยตรง ทำให้สามารถนัดรับเอกสารคืนในโถงกลางได้ภายในเวลาไม่ถึง 90 นาทีก่อนเดินทางไปสนามบิน",
-        bodyEn:
-          "An international guest attending a workshop misplaced their passport pouch at the café. Staff kept it secure and used LOFO Hub's built-in privacy blur tool to redact the passport number and photo before posting bilingually.\n\nSwitching the site to English on their phone, the guest called back directly and picked up their passport in the main lobby in under 90 minutes before heading to the airport.",
-        locationTh: "ศูนย์อาหาร / คาเฟ่",
-        locationEn: "Food Court / Cafeteria",
-        tags: ["bilingual", "privacy-blur", "keeper-mode"],
-        images: ["/sample-items/story-bilingual.svg"],
-        storyDate: daysAgo(18),
-      },
-    ];
-
-    const insertStory = db.prepare(`
-      INSERT INTO success_stories (
-        slug, title_th, title_en, summary_th, summary_en,
-        body_th, body_en, location_th, location_en,
-        tags_json, images_json, story_date, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    for (const st of sampleStories) {
-      insertStory.run(
-        st.slug,
-        st.titleTh,
-        st.titleEn,
-        st.summaryTh,
-        st.summaryEn,
-        st.bodyTh,
-        st.bodyEn,
-        st.locationTh,
-        st.locationEn,
-        JSON.stringify(st.tags),
-        JSON.stringify(st.images),
-        st.storyDate,
-        nowIso
-      );
-    }
-  }
-}
-
-export function getDb(): DatabaseSync {
-  if (!globalForDb.__lofoDb) {
-    const dataDir = path.join(process.cwd(), "data");
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-    const dbPath = path.join(dataDir, "lofo.sqlite");
-    const db = new DatabaseSync(dbPath);
-    initSchema(db);
-    seedDatabase(db);
-    globalForDb.__lofoDb = db;
-  }
-  return globalForDb.__lofoDb;
-}
-
-export function getPlatformStats(): PlatformStats {
-  const db = getDb();
-  const row = db
-    .prepare(
-      `
-      SELECT
-        COUNT(*) as totalCases,
-        SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) as successfulReturns,
-        SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as activeCases,
-        SUM(CASE WHEN type = 'lost' AND status != 'archived' THEN 1 ELSE 0 END) as lostItems,
-        SUM(CASE WHEN type = 'found' AND status != 'archived' THEN 1 ELSE 0 END) as foundItems,
-        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pendingCases
-      FROM items
-      WHERE status != 'archived'
+export async function getPlatformStats(): Promise<PlatformStats> {
+  const row = await queryOne<Record<string, number | string | null>>(
     `
-    )
-    .get() as Record<string, number | null>;
-
-  const storiesRow = db
-    .prepare("SELECT COUNT(*) as c FROM success_stories")
-    .get() as { c: number };
+    SELECT
+      COUNT(*) AS totalCases,
+      SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) AS successfulReturns,
+      SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) AS activeCases,
+      SUM(CASE WHEN type = 'lost' AND status != 'archived' THEN 1 ELSE 0 END) AS lostItems,
+      SUM(CASE WHEN type = 'found' AND status != 'archived' THEN 1 ELSE 0 END) AS foundItems,
+      SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pendingCases
+    FROM items
+    WHERE status != 'archived'
+  `
+  );
 
   return {
-    totalCases: Number(row.totalCases ?? 0),
-    successfulReturns: Number(row.successfulReturns ?? 0),
-    activeCases: Number(row.activeCases ?? 0),
-    lostItems: Number(row.lostItems ?? 0),
-    foundItems: Number(row.foundItems ?? 0),
-    pendingCases: Number(row.pendingCases ?? 0),
-    successStories: Number(storiesRow.c ?? 0),
+    totalCases: Number(row?.totalCases ?? 0),
+    successfulReturns: Number(row?.successfulReturns ?? 0),
+    activeCases: Number(row?.activeCases ?? 0),
+    lostItems: Number(row?.lostItems ?? 0),
+    foundItems: Number(row?.foundItems ?? 0),
+    pendingCases: Number(row?.pendingCases ?? 0),
   };
 }
 
@@ -799,6 +513,7 @@ export interface SearchItemsParams {
   q?: string;
   type?: string; // lost | found | all
   status?: string; // active | returned | all | pending | archived
+  custodyMode?: string; // none | keeper | deposited | all
   zone?: string;
   location?: string;
   from?: string;
@@ -810,15 +525,14 @@ export interface SearchItemsParams {
   includePrivate?: boolean;
 }
 
-export function queryItems(params: SearchItemsParams): {
+export async function queryItems(params: SearchItemsParams): Promise<{
   items: ItemRecord[];
   total: number;
   page: number;
   totalPages: number;
-} {
-  const db = getDb();
+}> {
   const conditions: string[] = [];
-  const values: (string | number)[] = [];
+  const values: SqlParam[] = [];
 
   if (params.includePrivate) {
     if (params.status && params.status !== "all") {
@@ -831,7 +545,6 @@ export function queryItems(params: SearchItemsParams): {
     } else if (params.status === "active") {
       conditions.push("status = 'active'");
     } else {
-      // Public search defaults to active + returned (hides pending/archived)
       conditions.push("status IN ('active', 'returned')");
     }
   }
@@ -841,21 +554,32 @@ export function queryItems(params: SearchItemsParams): {
     values.push(params.type);
   }
 
+  if (
+    params.custodyMode === "none" ||
+    params.custodyMode === "keeper" ||
+    params.custodyMode === "deposited"
+  ) {
+    conditions.push("custody_mode = ?");
+    values.push(params.custodyMode);
+  }
+
   if (params.zone && params.zone !== "all") {
     conditions.push("zone = ?");
     values.push(params.zone);
   }
 
   if (params.location && params.location.trim()) {
-    conditions.push("(location LIKE ? OR zone LIKE ?)");
+    conditions.push("(location LIKE ? OR zone LIKE ? OR deposit_unit LIKE ?)");
     const like = `%${params.location.trim()}%`;
-    values.push(like, like);
+    values.push(like, like, like);
   }
 
   if (params.q && params.q.trim()) {
-    conditions.push("(title LIKE ? OR description LIKE ? OR location LIKE ? OR reporter_name LIKE ?)");
+    conditions.push(
+      "(title LIKE ? OR description LIKE ? OR location LIKE ? OR reporter_name LIKE ? OR deposit_unit LIKE ? OR desk_reference LIKE ?)"
+    );
     const like = `%${params.q.trim()}%`;
-    values.push(like, like, like, like);
+    values.push(like, like, like, like, like, like);
   }
 
   if (params.from && /^\d{4}-\d{2}-\d{2}$/.test(params.from)) {
@@ -887,19 +611,20 @@ export function queryItems(params: SearchItemsParams): {
 
   const whereSql = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const page = Math.max(1, Number(params.page) || 1);
-  const limit = Math.min(50, Math.max(1, Number(params.limit) || 12));
+  const maxLimit = params.includePrivate ? 100 : 50;
+  const limit = Math.min(maxLimit, Math.max(1, Number(params.limit) || 12));
   const offset = (page - 1) * limit;
 
-  const countRow = db
-    .prepare(`SELECT COUNT(*) as c FROM items ${whereSql}`)
-    .get(...values) as { c: number };
-  const total = Number(countRow.c ?? 0);
+  const countRow = await queryOne<{ c: number | string }>(
+    `SELECT COUNT(*) AS c FROM items ${whereSql}`,
+    values
+  );
+  const total = Number(countRow?.c ?? 0);
 
-  const rows = db
-    .prepare(
-      `SELECT * FROM items ${whereSql} ORDER BY CASE WHEN status = 'active' THEN 0 WHEN status = 'pending' THEN 1 ELSE 2 END, created_at DESC LIMIT ? OFFSET ?`
-    )
-    .all(...values, limit, offset) as unknown as RawItemRow[];
+  const rows = await queryRows<RawItemRow>(
+    `SELECT * FROM items ${whereSql} ORDER BY CASE WHEN status = 'active' THEN 0 WHEN status = 'pending' THEN 1 ELSE 2 END, created_at DESC LIMIT ? OFFSET ?`,
+    [...values, limit, offset]
+  );
 
   return {
     items: rows.map(mapItemRow),
@@ -909,24 +634,26 @@ export function queryItems(params: SearchItemsParams): {
   };
 }
 
-export function getItemBySlug(slug: string): ItemRecord | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM items WHERE slug = ?")
-    .get(slug) as unknown as RawItemRow | undefined;
+export async function getAllItemsForExport(): Promise<ItemRecord[]> {
+  const rows = await queryRows<RawItemRow>(
+    "SELECT * FROM items ORDER BY created_at DESC"
+  );
+  return rows.map(mapItemRow);
+}
+
+export async function getItemBySlug(slug: string): Promise<ItemRecord | null> {
+  const row = await queryOne<RawItemRow>("SELECT * FROM items WHERE slug = ?", [slug]);
   return row ? mapItemRow(row) : null;
 }
 
-export function getItemById(id: number): ItemRecord | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM items WHERE id = ?")
-    .get(id) as unknown as RawItemRow | undefined;
+export async function getItemById(id: number): Promise<ItemRecord | null> {
+  const row = await queryOne<RawItemRow>("SELECT * FROM items WHERE id = ?", [id]);
   return row ? mapItemRow(row) : null;
 }
 
 export interface CreateItemInput {
   type: ItemType;
+  status?: ItemStatus;
   custodyMode: CustodyMode;
   depositUnit: string;
   title: string;
@@ -948,6 +675,7 @@ export interface CreateItemInput {
   verificationHint: string;
   preferredContact: string;
   managePin: string;
+  handoverNote?: string;
 }
 
 function makeSlug(title: string): string {
@@ -960,38 +688,40 @@ function makeSlug(title: string): string {
   return `${ascii || "item"}-${rand}`;
 }
 
-export function createItem(input: CreateItemInput): ItemRecord {
-  const db = getDb();
+export async function createItem(input: CreateItemInput): Promise<ItemRecord> {
   const slug = makeSlug(input.title);
   const now = new Date().toISOString();
+  const status: ItemStatus = input.status ?? "active";
   const custodyMode = normalizeCustodyMode(input.type, input.custodyMode);
   const depositUnit = custodyMode === "deposited" ? input.depositUnit.trim() : "";
-  const reportedToDesk = custodyMode === "deposited" ? 1 : 0;
+  const reportedToDesk = custodyMode === "deposited" || input.reportedToDesk ? 1 : 0;
   const verificationHint =
     custodyMode === "keeper" ? input.verificationHint.trim() : "";
-  const managePinHash = hashPassword(input.managePin.trim());
+  const trimmedPin = (input.managePin || "").trim();
+  const managePinHash = trimmedPin ? hashPassword(trimmedPin) : "";
+  const handoverNote = (input.handoverNote || "").trim();
+  const returnedAt = status === "returned" ? now : null;
 
-  const result = db
-    .prepare(
-      `
-      INSERT INTO items (
-        slug, type, status, custody_mode, deposit_unit, title, description, zone, location, event_date,
-        categories_json, images_json, tracking_service, tracking_note,
-        reported_to_desk, desk_reference, reporter_name,
-        contact_phone, contact_line, contact_email, contact_hours, verification_hint,
-        preferred_contact, manage_pin_hash, handover_note, created_at, updated_at, returned_at
-      ) VALUES (
-        ?, ?, 'active', ?, ?, ?, ?, ?, ?, ?,
-        ?, ?, ?, ?,
-        ?, ?, ?,
-        ?, ?, ?, ?, ?,
-        ?, ?, '', ?, ?, NULL
-      )
+  const result = await execWrite(
     `
+    INSERT INTO items (
+      slug, type, status, custody_mode, deposit_unit, title, description, zone, location, event_date,
+      categories_json, images_json, tracking_service, tracking_note,
+      reported_to_desk, desk_reference, reporter_name,
+      contact_phone, contact_line, contact_email, contact_hours, verification_hint,
+      preferred_contact, manage_pin_hash, handover_note, created_at, updated_at, returned_at
+    ) VALUES (
+      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+      ?, ?, ?, ?,
+      ?, ?, ?,
+      ?, ?, ?, ?, ?,
+      ?, ?, ?, ?, ?, ?
     )
-    .run(
+  `,
+    [
       slug,
       input.type,
+      status,
       custodyMode,
       depositUnit,
       input.title.trim(),
@@ -1013,87 +743,118 @@ export function createItem(input: CreateItemInput): ItemRecord {
       verificationHint,
       input.preferredContact || "phone",
       managePinHash,
+      handoverNote,
       now,
-      now
-    );
+      now,
+      returnedAt,
+    ]
+  );
 
-  const created = getItemById(Number(result.lastInsertRowid));
+  const created = await getItemById(result.insertId);
   if (!created) {
     throw new Error("Failed to read created item.");
   }
   return created;
 }
 
-export function manageItemByPin(
+export async function manageItemByPin(
   slug: string,
   pin: string,
   action: "close" | "reopen",
   handoverNote?: string
-):
+): Promise<
   | { ok: true; item: ItemRecord }
-  | { ok: false; code: 400 | 403 | 404; error: string } {
-  const existing = getItemBySlug(slug);
+  | { ok: false; code: 400 | 403 | 404; error: string }
+> {
+  const existing = await getItemBySlug(slug);
   if (!existing || existing.status === "archived") {
     return { ok: false, code: 404, error: "Item not found." };
   }
   const trimmedPin = pin.trim();
-  if (!trimmedPin || !existing.managePinHash || !verifyPassword(trimmedPin, existing.managePinHash)) {
+  if (
+    !trimmedPin ||
+    !existing.managePinHash ||
+    !verifyPassword(trimmedPin, existing.managePinHash)
+  ) {
     return { ok: false, code: 403, error: "Invalid case passcode." };
   }
   if (action !== "close" && action !== "reopen") {
     return { ok: false, code: 400, error: "Invalid action." };
   }
 
-  const db = getDb();
   const now = new Date().toISOString();
   if (action === "close") {
     const note = handoverNote?.trim() || existing.handoverNote;
-    db.prepare(
+    await execWrite(
       `
       UPDATE items
       SET status = 'returned', handover_note = ?, updated_at = ?, returned_at = ?
       WHERE id = ?
-    `
-    ).run(note, now, existing.returnedAt || now, existing.id);
+    `,
+      [note, now, existing.returnedAt || now, existing.id]
+    );
   } else {
-    db.prepare(
+    await execWrite(
       `
       UPDATE items
       SET status = 'active', updated_at = ?, returned_at = NULL
       WHERE id = ?
-    `
-    ).run(now, existing.id);
+    `,
+      [now, existing.id]
+    );
   }
 
-  const updated = getItemById(existing.id);
+  const updated = await getItemById(existing.id);
   if (!updated) {
     return { ok: false, code: 404, error: "Item not found." };
   }
   return { ok: true, item: updated };
 }
 
-export function updateItemAdmin(
+export interface AdminUpdateItemInput {
+  type?: ItemType;
+  status?: ItemStatus;
+  custodyMode?: CustodyMode;
+  depositUnit?: string;
+  title?: string;
+  description?: string;
+  zone?: string;
+  location?: string;
+  eventDate?: string;
+  categories?: string[];
+  images?: string[];
+  trackingService?: string;
+  trackingNote?: string;
+  reportedToDesk?: boolean;
+  deskReference?: string;
+  reporterName?: string;
+  contactPhone?: string;
+  contactLine?: string;
+  contactEmail?: string;
+  contactHours?: string;
+  verificationHint?: string;
+  preferredContact?: string;
+  handoverNote?: string;
+  newManagePin?: string;
+  clearManagePin?: boolean;
+}
+
+export async function updateItemAdmin(
   id: number,
-  updates: {
-    status?: ItemStatus;
-    handoverNote?: string;
-    reportedToDesk?: boolean;
-    deskReference?: string;
-    custodyMode?: CustodyMode;
-    depositUnit?: string;
-  }
-): ItemRecord | null {
-  const existing = getItemById(id);
+  updates: AdminUpdateItemInput
+): Promise<ItemRecord | null> {
+  const existing = await getItemById(id);
   if (!existing) return null;
 
-  const db = getDb();
-  const nextStatus = updates.status ?? existing.status;
-  const nextHandover = updates.handoverNote ?? existing.handoverNote;
-  const nextCustody = updates.custodyMode
-    ? normalizeCustodyMode(existing.type, updates.custodyMode)
-    : existing.custodyMode;
+  const nextType: ItemType = updates.type ?? existing.type;
+  const nextStatus: ItemStatus = updates.status ?? existing.status;
+  const rawCustody =
+    updates.custodyMode !== undefined ? updates.custodyMode : existing.custodyMode;
+  const nextCustody = normalizeCustodyMode(nextType, rawCustody);
   const nextDepositUnit =
-    updates.depositUnit !== undefined ? updates.depositUnit.trim() : existing.depositUnit;
+    nextCustody === "deposited"
+      ? (updates.depositUnit ?? existing.depositUnit).trim()
+      : "";
   const nextReported =
     nextCustody === "deposited"
       ? 1
@@ -1101,10 +862,69 @@ export function updateItemAdmin(
         ? updates.reportedToDesk
           ? 1
           : 0
-        : existing.reportedToDesk
+        : existing.reportedToDesk && nextType === "found"
           ? 1
           : 0;
-  const nextDeskRef = updates.deskReference ?? existing.deskReference;
+  const nextTitle = updates.title !== undefined ? updates.title.trim() : existing.title;
+  const nextDescription =
+    updates.description !== undefined ? updates.description.trim() : existing.description;
+  const nextZone = updates.zone !== undefined ? updates.zone.trim() : existing.zone;
+  const nextLocation =
+    updates.location !== undefined ? updates.location.trim() : existing.location;
+  const nextEventDate =
+    updates.eventDate !== undefined ? updates.eventDate.trim() : existing.eventDate;
+  const nextCategories = updates.categories ?? existing.categories;
+  const nextImages = updates.images ?? existing.images;
+  const nextTrackingService =
+    updates.trackingService !== undefined
+      ? updates.trackingService.trim() || "none"
+      : existing.trackingService;
+  const nextTrackingNote =
+    updates.trackingNote !== undefined
+      ? updates.trackingNote.trim()
+      : existing.trackingNote;
+  const nextDeskRef =
+    updates.deskReference !== undefined
+      ? updates.deskReference.trim()
+      : existing.deskReference;
+  const nextReporterName =
+    updates.reporterName !== undefined
+      ? updates.reporterName.trim()
+      : existing.reporterName;
+  const nextContactPhone =
+    updates.contactPhone !== undefined
+      ? updates.contactPhone.trim()
+      : existing.contactPhone;
+  const nextContactLine =
+    updates.contactLine !== undefined ? updates.contactLine.trim() : existing.contactLine;
+  const nextContactEmail =
+    updates.contactEmail !== undefined
+      ? updates.contactEmail.trim()
+      : existing.contactEmail;
+  const nextContactHours =
+    updates.contactHours !== undefined
+      ? updates.contactHours.trim()
+      : existing.contactHours;
+  const nextVerificationHint =
+    nextCustody === "keeper"
+      ? (updates.verificationHint ?? existing.verificationHint).trim()
+      : "";
+  const nextPreferredContact =
+    updates.preferredContact !== undefined
+      ? updates.preferredContact.trim() || "phone"
+      : existing.preferredContact;
+  const nextHandover =
+    updates.handoverNote !== undefined
+      ? updates.handoverNote.trim()
+      : existing.handoverNote;
+
+  let nextPinHash = existing.managePinHash;
+  if (updates.clearManagePin) {
+    nextPinHash = "";
+  } else if (typeof updates.newManagePin === "string" && updates.newManagePin.trim()) {
+    nextPinHash = hashPassword(updates.newManagePin.trim());
+  }
+
   const now = new Date().toISOString();
   const returnedAt =
     nextStatus === "returned"
@@ -1113,134 +933,207 @@ export function updateItemAdmin(
         ? null
         : existing.returnedAt;
 
-  db.prepare(
+  await execWrite(
     `
     UPDATE items
-    SET status = ?, custody_mode = ?, deposit_unit = ?, handover_note = ?, reported_to_desk = ?, desk_reference = ?, updated_at = ?, returned_at = ?
+    SET
+      type = ?,
+      status = ?,
+      custody_mode = ?,
+      deposit_unit = ?,
+      title = ?,
+      description = ?,
+      zone = ?,
+      location = ?,
+      event_date = ?,
+      categories_json = ?,
+      images_json = ?,
+      tracking_service = ?,
+      tracking_note = ?,
+      reported_to_desk = ?,
+      desk_reference = ?,
+      reporter_name = ?,
+      contact_phone = ?,
+      contact_line = ?,
+      contact_email = ?,
+      contact_hours = ?,
+      verification_hint = ?,
+      preferred_contact = ?,
+      manage_pin_hash = ?,
+      handover_note = ?,
+      updated_at = ?,
+      returned_at = ?
     WHERE id = ?
-  `
-  ).run(
-    nextStatus,
-    nextCustody,
-    nextDepositUnit,
-    nextHandover,
-    nextReported,
-    nextDeskRef,
-    now,
-    returnedAt,
-    id
+  `,
+    [
+      nextType,
+      nextStatus,
+      nextCustody,
+      nextDepositUnit,
+      nextTitle,
+      nextDescription,
+      nextZone,
+      nextLocation,
+      nextEventDate,
+      JSON.stringify(nextCategories),
+      JSON.stringify(nextImages),
+      nextTrackingService,
+      nextTrackingNote,
+      nextReported,
+      nextDeskRef,
+      nextReporterName,
+      nextContactPhone,
+      nextContactLine,
+      nextContactEmail,
+      nextContactHours,
+      nextVerificationHint,
+      nextPreferredContact,
+      nextPinHash,
+      nextHandover,
+      now,
+      returnedAt,
+      id,
+    ]
   );
 
   return getItemById(id);
 }
 
-export function deleteItemById(id: number): boolean {
-  const db = getDb();
-  const result = db.prepare("DELETE FROM items WHERE id = ?").run(id);
-  return Number(result.changes) > 0;
+export async function deleteItemById(id: number): Promise<boolean> {
+  await execWrite("DELETE FROM claim_reveals WHERE item_id = ?", [id]);
+  const res = await execWrite("DELETE FROM items WHERE id = ?", [id]);
+  return res.affectedRows > 0;
 }
 
-export function recordClaimReveal(itemId: number, ipHint = ""): void {
-  const db = getDb();
-  db.prepare(
-    "INSERT INTO claim_reveals (item_id, ip_hint, revealed_at) VALUES (?, ?, ?)"
-  ).run(itemId, ipHint, new Date().toISOString());
-}
-
-export function getStories(tag?: string): SuccessStoryRecord[] {
-  const db = getDb();
-  let rows: RawStoryRow[];
-  if (tag && /^[a-z0-9-]+$/i.test(tag)) {
-    rows = db
-      .prepare(
-        "SELECT * FROM success_stories WHERE tags_json LIKE ? ORDER BY story_date DESC, id DESC"
-      )
-      .all(`%"${tag}"%`) as unknown as RawStoryRow[];
-  } else {
-    rows = db
-      .prepare("SELECT * FROM success_stories ORDER BY story_date DESC, id DESC")
-      .all() as unknown as RawStoryRow[];
-  }
-  return rows.map(mapStoryRow);
-}
-
-export function getStoryBySlug(slug: string): SuccessStoryRecord | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT * FROM success_stories WHERE slug = ?")
-    .get(slug) as unknown as RawStoryRow | undefined;
-  return row ? mapStoryRow(row) : null;
-}
-
-export interface CreateStoryInput {
-  titleTh: string;
-  titleEn: string;
-  summaryTh: string;
-  summaryEn: string;
-  bodyTh: string;
-  bodyEn: string;
-  locationTh: string;
-  locationEn: string;
-  tags: string[];
-  images: string[];
-  storyDate: string;
-}
-
-export function createStory(input: CreateStoryInput): SuccessStoryRecord {
-  const db = getDb();
-  const slug = makeSlug(input.titleEn || input.titleTh);
-  const now = new Date().toISOString();
-
-  const res = db
-    .prepare(
-      `
-      INSERT INTO success_stories (
-        slug, title_th, title_en, summary_th, summary_en,
-        body_th, body_en, location_th, location_en,
-        tags_json, images_json, story_date, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `
-    )
-    .run(
-      slug,
-      input.titleTh.trim(),
-      input.titleEn.trim(),
-      input.summaryTh.trim(),
-      input.summaryEn.trim(),
-      input.bodyTh.trim(),
-      input.bodyEn.trim(),
-      input.locationTh.trim(),
-      input.locationEn.trim(),
-      JSON.stringify(input.tags),
-      JSON.stringify(input.images),
-      input.storyDate,
-      now
-    );
-
-  const row = db
-    .prepare("SELECT * FROM success_stories WHERE id = ?")
-    .get(Number(res.lastInsertRowid)) as unknown as RawStoryRow;
-  return mapStoryRow(row);
-}
-
-export function deleteStoryById(id: number): boolean {
-  const db = getDb();
-  const res = db.prepare("DELETE FROM success_stories WHERE id = ?").run(id);
-  return Number(res.changes) > 0;
-}
-
-export function getAdminByUsername(username: string): AdminUserRow | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT id, username, display_name, role, password_hash FROM admin_users WHERE username = ?")
-    .get(username.trim()) as unknown as AdminUserRow | undefined;
-  return row ?? null;
-}
-
-export function updateAdminPassword(id: number, newPassword: string): void {
-  const db = getDb();
-  db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(
-    hashPassword(newPassword),
-    id
+export async function deleteItemsByIds(ids: number[]): Promise<number> {
+  const validIds = Array.from(
+    new Set(ids.filter((n) => Number.isInteger(n) && n > 0))
   );
+  if (validIds.length === 0) return 0;
+  const placeholders = validIds.map(() => "?").join(", ");
+  await execWrite(`DELETE FROM claim_reveals WHERE item_id IN (${placeholders})`, validIds);
+  const res = await execWrite(
+    `DELETE FROM items WHERE id IN (${placeholders})`,
+    validIds
+  );
+  return res.affectedRows;
+}
+
+export async function deleteAllItems(): Promise<number> {
+  await execWrite("DELETE FROM claim_reveals");
+  const res = await execWrite("DELETE FROM items");
+  return res.affectedRows;
+}
+
+export async function recordClaimReveal(itemId: number, ipHint = ""): Promise<void> {
+  await execWrite(
+    "INSERT INTO claim_reveals (item_id, ip_hint, revealed_at) VALUES (?, ?, ?)",
+    [itemId, ipHint, new Date().toISOString()]
+  );
+}
+
+function mapAdminPublic(row: AdminUserRow): AdminUserPublic {
+  return {
+    id: Number(row.id),
+    username: row.username,
+    displayName: row.display_name,
+    role: row.role,
+    createdAt: row.created_at || "",
+  };
+}
+
+export async function getAdminByUsername(username: string): Promise<AdminUserRow | null> {
+  return queryOne<AdminUserRow>(
+    "SELECT id, username, display_name, role, password_hash, created_at FROM admin_users WHERE username = ?",
+    [username.trim()]
+  );
+}
+
+export async function getAdminById(id: number): Promise<AdminUserRow | null> {
+  return queryOne<AdminUserRow>(
+    "SELECT id, username, display_name, role, password_hash, created_at FROM admin_users WHERE id = ?",
+    [id]
+  );
+}
+
+export async function listAdminUsers(): Promise<AdminUserPublic[]> {
+  const rows = await queryRows<AdminUserRow>(
+    "SELECT id, username, display_name, role, password_hash, created_at FROM admin_users ORDER BY id ASC"
+  );
+  return rows.map(mapAdminPublic);
+}
+
+export async function createAdminUser(input: {
+  username: string;
+  displayName: string;
+  role: string;
+  password: string;
+}): Promise<AdminUserPublic> {
+  const nowIso = new Date().toISOString();
+  const res = await execWrite(
+    "INSERT INTO admin_users (username, display_name, role, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+    [
+      input.username.trim(),
+      input.displayName.trim(),
+      input.role === "admin" ? "admin" : "officer",
+      hashPassword(input.password),
+      nowIso,
+    ]
+  );
+  const created = await getAdminById(res.insertId);
+  if (!created) {
+    throw new Error("Failed to read created admin user.");
+  }
+  return mapAdminPublic(created);
+}
+
+export async function updateAdminUser(
+  id: number,
+  updates: { displayName?: string; role?: string; password?: string }
+): Promise<AdminUserPublic | null> {
+  const existing = await getAdminById(id);
+  if (!existing) return null;
+
+  const nextDisplay =
+    updates.displayName !== undefined && updates.displayName.trim()
+      ? updates.displayName.trim()
+      : existing.display_name;
+  const nextRole =
+    updates.role === "admin" || updates.role === "officer"
+      ? updates.role
+      : existing.role;
+  const nextHash =
+    typeof updates.password === "string" && updates.password.length >= 6
+      ? hashPassword(updates.password)
+      : existing.password_hash;
+
+  await execWrite(
+    "UPDATE admin_users SET display_name = ?, role = ?, password_hash = ? WHERE id = ?",
+    [nextDisplay, nextRole, nextHash, id]
+  );
+  const updated = await getAdminById(id);
+  return updated ? mapAdminPublic(updated) : null;
+}
+
+export async function updateAdminPassword(id: number, newPassword: string): Promise<void> {
+  await execWrite("UPDATE admin_users SET password_hash = ? WHERE id = ?", [
+    hashPassword(newPassword),
+    id,
+  ]);
+}
+
+export async function deleteAdminUser(
+  id: number
+): Promise<{ ok: boolean; error?: string }> {
+  const countRow = await queryOne<{ c: number | string }>(
+    "SELECT COUNT(*) AS c FROM admin_users"
+  );
+  if (Number(countRow?.c ?? 0) <= 1) {
+    return { ok: false, error: "Cannot delete the last remaining admin account." };
+  }
+  const res = await execWrite("DELETE FROM admin_users WHERE id = ?", [id]);
+  if (res.affectedRows === 0) {
+    return { ok: false, error: "User not found." };
+  }
+  return { ok: true };
 }

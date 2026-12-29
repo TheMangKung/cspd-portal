@@ -16,7 +16,7 @@ export default async function ItemDetailPage({
   const sp = await searchParams;
   if (!isValidLocale(locale)) notFound();
 
-  const item = getItemBySlug(slug);
+  const item = await getItemBySlug(slug);
   if (!item || item.status === "archived") notFound();
 
   return (

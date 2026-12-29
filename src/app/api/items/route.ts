@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const result = queryItems({
+  const result = await queryItems({
     q: sp.get("q") || undefined,
     type: sp.get("type") || undefined,
     status: sp.get("status") || undefined,
@@ -61,10 +61,7 @@ export async function POST(req: NextRequest) {
     const images = Array.isArray(body.images)
       ? body.images
           .map((u: unknown) => String(u))
-          .filter(
-            (u: string) =>
-              u.startsWith("/api/uploads/") || u.startsWith("/sample-items/")
-          )
+          .filter((u: string) => u.startsWith("/api/uploads/"))
           .slice(0, 5)
       : [];
     const trackingService = String(body.trackingService ?? "none").trim();
@@ -123,7 +120,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const created = createItem({
+    const created = await createItem({
       type,
       custodyMode,
       depositUnit,

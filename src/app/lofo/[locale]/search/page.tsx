@@ -15,8 +15,8 @@ export default async function SearchPage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  const initial = queryItems({ page: 1, limit: 12 });
-  const stats = getPlatformStats();
+  const initial = await queryItems({ page: 1, limit: 12 });
+  const stats = await getPlatformStats();
 
   return (
     <div>

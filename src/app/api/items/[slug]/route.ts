@@ -8,7 +8,7 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const item = getItemBySlug(slug);
+  const item = await getItemBySlug(slug);
   if (!item || item.status === "archived") {
     return NextResponse.json({ error: "Item not found" }, { status: 404 });
   }

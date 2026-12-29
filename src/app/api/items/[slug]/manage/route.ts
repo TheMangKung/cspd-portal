@@ -20,7 +20,7 @@ export async function POST(
       return NextResponse.json({ error: "Invalid action." }, { status: 400 });
     }
 
-    const result = manageItemByPin(slug, pin, action, handoverNote);
+    const result = await manageItemByPin(slug, pin, action, handoverNote);
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.code });
     }

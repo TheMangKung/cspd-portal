@@ -123,8 +123,6 @@ export interface Dictionary {
     descPlaceholderLost: string;
     descPlaceholderFound: string;
     zoneLabel: string;
-    customZoneLabel: string;
-    customZonePlaceholder: string;
     locationLabelLost: string;
     locationLabelFoundOptional: string;
     locationPlaceholderLost: string;
@@ -186,7 +184,6 @@ export interface Dictionary {
     publishBtn: string;
     publishing: string;
     validationRequired: string;
-    validationCustomZoneRequired: string;
     validationDepositUnitRequired: string;
     validationPhotoRequired: string;
     validationCategoryRequired: string;
@@ -277,10 +274,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       howItWorksSub: "สั้น กระชับ และรักษาความเป็นส่วนตัวของทั้งผู้แจ้งและผู้เก็บได้",
       step1Title: "ลงประกาศพร้อมรูปภาพ",
       step1Desc:
-        "ระบุลักษณะและโซนที่พบหรือทำหาย เลือกได้ว่าจะเก็บไว้กับตัวหรือแจ้งชื่อหน่วยงานที่นำไปฝาก",
+        "ระบุลักษณะและสถานที่ที่พบหรือทำหาย เลือกได้ว่าจะเก็บไว้กับตัวหรือแจ้งชื่อหน่วยงานที่นำไปฝาก",
       step2Title: "ค้นหาและกดดูเบอร์ติดต่อ",
       step2Desc:
-        "กรองตามโซน หมวดหมู่ หรือวันที่ เมื่อเจอรายการที่ตรงกัน กดยืนยันสั้นๆ เพื่อเปิดดูช่องทางติดต่อกลับ",
+        "กรองตามสถานที่ หมวดหมู่ หรือวันที่ เมื่อเจอรายการที่ตรงกัน กดยืนยันสั้นๆ เพื่อเปิดดูช่องทางติดต่อกลับ",
       step3Title: "นัดรับคืนและปิดเคส",
       step3Desc:
         "ตรวจสอบความเป็นเจ้าของก่อนส่งมอบในจุดสาธารณะ แล้วใช้รหัสที่ตั้งไว้ปิดเคสเพื่อซ่อนเบอร์โทรทันที",
@@ -314,7 +311,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     search: {
       title: "ค้นหาของหาย / เก็บได้",
-      subtitle: "กรองตามคำสำคัญ สถานะ โซน ช่วงวันที่ หมวดหมู่ และตัวติดตาม",
+      subtitle: "กรองตามคำสำคัญ สถานะ สถานที่ ช่วงวันที่ หมวดหมู่ และตัวติดตาม",
       keywordPlaceholder: "ค้นหาชื่อสิ่งของ ยี่ห้อ สี หรือลักษณะเด่น...",
       locationPlaceholder: "ชื่ออาคารหรือสถานที่ใน มวล.",
       statusLabel: "สถานะรายการ",
@@ -374,8 +371,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       descPlaceholderLost: "ระบุสี ยี่ห้อ ตำหนิเด่น หรือช่วงเวลาที่ทำหาย",
       descPlaceholderFound: "อธิบายลักษณะคร่าวๆ และเงื่อนไขการยืนยันเจ้าของ (ไม่ต้องระบุจุดเก็บ)",
       zoneLabel: "โซนในมหาวิทยาลัยวลัยลักษณ์",
-      customZoneLabel: "ระบุโซนหรือสถานที่อื่น",
-      customZonePlaceholder: "เช่น หน้ามหาวิทยาลัย, ตลาดท่าศาลา, ป้ายรถหน้าประตูใหญ่",
       locationLabelLost: "อาคารหรือจุดที่คาดว่าทำหาย",
       locationLabelFoundOptional: "บริเวณที่พบโดยคร่าว (ไม่บังคับ)",
       locationPlaceholderLost: "เช่น ศูนย์อาหารช่อประดู่, อาคารเรียนรวม 5 ชั้น 2, หอ 13",
@@ -442,7 +437,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       publishBtn: "เผยแพร่ประกาศ",
       publishing: "กำลังเผยแพร่...",
       validationRequired: "กรุณากรอกชื่อรายการ รายละเอียด และข้อมูลที่จำเป็นให้ครบถ้วน",
-      validationCustomZoneRequired: "กรุณาระบุชื่อโซนหรือสถานที่เมื่อเลือก อื่นๆ",
       validationDepositUnitRequired: "กรุณาระบุชื่อหน่วยงานหรือจุดที่นำสิ่งของไปฝากไว้",
       validationPhotoRequired: "กรุณาอัปโหลดรูปภาพอย่างน้อย 1 รูป",
       validationCategoryRequired: "กรุณาเลือกหมวดหมู่สิ่งของอย่างน้อย 1 หมวดหมู่",
@@ -553,10 +547,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       howItWorksSub: "Straightforward, fast, and private for both owners and finders",
       step1Title: "Post Photos & Details",
       step1Desc:
-        "Describe the item and campus zone. Choose to keep a found item privately or name the unit holding it.",
+        "Describe the item and location. Choose to keep a found item privately or name the unit holding it.",
       step2Title: "Search & Verify Contact",
       step2Desc:
-        "Filter by zone, category, or date. Complete a quick check to reveal the callback number.",
+        "Filter by location, category, or date. Complete a quick check to reveal the callback number.",
       step3Title: "Meet Safely & Close Case",
       step3Desc:
         "Verify ownership in a public area, then close the listing with your passcode to hide contact info.",
@@ -590,7 +584,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     search: {
       title: "Search Lost & Found",
-      subtitle: "Filter by keyword, status, campus zone, date range, category, or tracker",
+      subtitle: "Filter by keyword, status, location, date range, category, or tracker",
       keywordPlaceholder: "Item name, brand, color, or traits...",
       locationPlaceholder: "Building or place on campus",
       statusLabel: "Status",
@@ -650,8 +644,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       descPlaceholderLost: "Color, brand, distinctive marks, and approximate time lost",
       descPlaceholderFound: "Brief traits and what the owner should confirm (do not reveal storage spot)",
       zoneLabel: "Walailak University Zone",
-      customZoneLabel: "Specify other zone or area",
-      customZonePlaceholder: "e.g. Front Gate, Thasala Market, Main Road",
       locationLabelLost: "Likely Building or Spot",
       locationLabelFoundOptional: "General Area Found (optional)",
       locationPlaceholderLost: "e.g. Chorpradu Food Court, Lecture Building 5, Dormitory 13",
@@ -718,7 +710,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       publishBtn: "Publish Report",
       publishing: "Publishing...",
       validationRequired: "Please fill in the title, description, and required fields.",
-      validationCustomZoneRequired: "Please specify the zone or area when selecting Other",
       validationDepositUnitRequired: "Please state which office or unit holds the item.",
       validationPhotoRequired: "Please upload at least 1 photo.",
       validationCategoryRequired: "Please select at least 1 category.",

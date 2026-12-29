@@ -24,7 +24,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { SITE_CONFIG, type Locale } from "@/config/site";
+import { type Locale } from "@/config/site";
 import { WU_CAMPUS_PLACES } from "@/lib/campus-places";
 import {
   CATEGORY_GROUPS,
@@ -53,8 +53,6 @@ export function ReportWizard({ locale }: { locale: Locale }) {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [zone, setZone] = useState<string>(SITE_CONFIG.defaultZones[0].id);
-  const [customZone, setCustomZone] = useState("");
   const [location, setLocation] = useState("");
   const [eventDate, setEventDate] = useState(todayIso);
 
@@ -134,9 +132,6 @@ export function ReportWizard({ locale }: { locale: Locale }) {
       if (!title.trim() || !description.trim() || !eventDate) {
         return t.report.validationRequired;
       }
-      if (zone === "other" && !customZone.trim()) {
-        return t.report.validationCustomZoneRequired;
-      }
       if (!isFound && !location.trim()) {
         return t.report.validationRequired;
       }
@@ -209,7 +204,7 @@ export function ReportWizard({ locale }: { locale: Locale }) {
           deskReference: isDeposited ? deskReference.trim() : "",
           title,
           description,
-          zone: zone === "other" ? customZone.trim() : zone,
+          zone: "",
           location: location.trim(),
           eventDate,
           categories: selectedCategories,
@@ -238,7 +233,6 @@ export function ReportWizard({ locale }: { locale: Locale }) {
   };
 
   const progressPct = Math.round((step / 4) * 100);
-  const currentZoneObj = SITE_CONFIG.defaultZones.find((z) => z.id === zone);
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -510,23 +504,21 @@ export function ReportWizard({ locale }: { locale: Locale }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                    {t.report.zoneLabel}
+                    {isFound ? t.report.locationLabelFoundOptional : t.report.locationLabelLost}{" "}
+                    {!isFound && <span className="text-[#C81E3A]">*</span>}
                   </label>
-                  <select
-                    value={zone}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setZone(val);
-                      if (val !== "other") setCustomZone("");
-                    }}
+                  <input
+                    type="text"
+                    list="wu-campus-places-report"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder={
+                      isFound
+                        ? t.report.locationPlaceholderFound
+                        : t.report.locationPlaceholderLost
+                    }
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
-                  >
-                    {SITE_CONFIG.defaultZones.map((z) => (
-                      <option key={z.id} value={z.id}>
-                        {locale === "th" ? z.th : z.en}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
                 <div>
@@ -551,40 +543,6 @@ export function ReportWizard({ locale }: { locale: Locale }) {
                     </button>
                   </div>
                 </div>
-              </div>
-
-              {zone === "other" && (
-                <div>
-                  <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                    {t.report.customZoneLabel} <span className="text-[#C81E3A]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={customZone}
-                    onChange={(e) => setCustomZone(e.target.value)}
-                    placeholder={t.report.customZonePlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#5B3FA0]/60 dark:border-[#A78BFA]/60 bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
-                  {isFound ? t.report.locationLabelFoundOptional : t.report.locationLabelLost}{" "}
-                  {!isFound && <span className="text-[#C81E3A]">*</span>}
-                </label>
-                <input
-                  type="text"
-                  list="wu-campus-places-report"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder={
-                    isFound
-                      ? t.report.locationPlaceholderFound
-                      : t.report.locationPlaceholderLost
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
-                />
               </div>
             </div>
           </div>
@@ -1025,21 +983,16 @@ export function ReportWizard({ locale }: { locale: Locale }) {
                     {title}
                   </span>
                 </div>
-                <div className="sm:col-span-2">
-                  <span className="text-slate-500 dark:text-slate-400">
-                    {t.report.zoneLabel}:{" "}
-                  </span>
-                  <span className="font-semibold text-slate-900 dark:text-white">
-                    {zone === "other"
-                      ? customZone.trim()
-                      : currentZoneObj
-                        ? locale === "th"
-                          ? currentZoneObj.th
-                          : currentZoneObj.en
-                        : zone}
-                    {location.trim() ? `, ${location.trim()}` : ""}
-                  </span>
-                </div>
+                {location.trim() && (
+                  <div className="sm:col-span-2">
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {isFound ? t.item.locationFoundLabel : t.item.locationLabel}:{" "}
+                    </span>
+                    <span className="font-semibold text-slate-900 dark:text-white">
+                      {location.trim()}
+                    </span>
+                  </div>
+                )}
                 <div>
                   <ImagePlus className="w-3.5 h-3.5 inline mr-1 text-slate-400" />
                   <span className="text-slate-500 dark:text-slate-400">

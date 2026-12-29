@@ -14,7 +14,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { SITE_CONFIG, type Locale } from "@/config/site";
+import { type Locale } from "@/config/site";
 import { WU_CAMPUS_PLACES } from "@/lib/campus-places";
 import { CATEGORY_GROUPS, getSubCategoryLabel } from "@/lib/categories";
 import type { PublicItemRecord } from "@/lib/db";
@@ -41,7 +41,6 @@ export function SearchClient({
 
   const [q, setQ] = useState(sp.get("q") || "");
   const [statusFilter, setStatusFilter] = useState(sp.get("filter") || "all");
-  const [zone, setZone] = useState(sp.get("zone") || "all");
   const [location, setLocation] = useState(sp.get("location") || "");
   const [fromDate, setFromDate] = useState(sp.get("from") || "");
   const [toDate, setToDate] = useState(sp.get("to") || "");
@@ -77,7 +76,6 @@ export function SearchClient({
       } else if (statusFilter === "returned") {
         params.set("status", "returned");
       }
-      if (zone && zone !== "all") params.set("zone", zone);
       if (location.trim()) params.set("location", location.trim());
       if (fromDate) params.set("from", fromDate);
       if (toDate) params.set("to", toDate);
@@ -89,7 +87,7 @@ export function SearchClient({
       params.set("limit", "12");
       return params;
     },
-    [q, statusFilter, zone, location, fromDate, toDate, selectedCategories, onlyTrackable]
+    [q, statusFilter, location, fromDate, toDate, selectedCategories, onlyTrackable]
   );
 
   const fetchItems = useCallback(
@@ -106,7 +104,6 @@ export function SearchClient({
           const urlParams = new URLSearchParams();
           if (q.trim()) urlParams.set("q", q.trim());
           if (statusFilter !== "all") urlParams.set("filter", statusFilter);
-          if (zone !== "all") urlParams.set("zone", zone);
           if (location.trim()) urlParams.set("location", location.trim());
           if (fromDate) urlParams.set("from", fromDate);
           if (toDate) urlParams.set("to", toDate);
@@ -135,7 +132,6 @@ export function SearchClient({
       selectedCategories,
       statusFilter,
       toDate,
-      zone,
     ]
   );
 
@@ -162,7 +158,6 @@ export function SearchClient({
   const clearAll = async () => {
     setQ("");
     setStatusFilter("all");
-    setZone("all");
     setLocation("");
     setFromDate("");
     setToDate("");
@@ -183,7 +178,6 @@ export function SearchClient({
   const hasActiveFilters = Boolean(
     q.trim() ||
       statusFilter !== "all" ||
-      zone !== "all" ||
       location.trim() ||
       fromDate ||
       toDate ||
@@ -254,19 +248,15 @@ export function SearchClient({
           </div>
 
           <div className="lg:col-span-3">
-            <select
-              value={zone}
-              onChange={(e) => setZone(e.target.value)}
-              aria-label={t.search.zoneFilter}
+            <input
+              type="text"
+              list="wu-campus-places-search"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder={t.search.locationPlaceholder}
+              aria-label={t.search.locationPlaceholder}
               className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
-            >
-              <option value="all">{t.search.allZones}</option>
-              {SITE_CONFIG.defaultZones.map((z) => (
-                <option key={z.id} value={z.id}>
-                  {locale === "th" ? z.th : z.en}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="lg:col-span-2">
@@ -289,58 +279,42 @@ export function SearchClient({
 
         {showAdvanced && (
           <div className="pt-4 border-t border-[#E5E2EE] dark:border-[#252A3D] space-y-5">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
-                  {t.search.locationPlaceholder}
-                </label>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                {t.search.dateRange}
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
                 <input
-                  type="text"
-                  list="wu-campus-places-search"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder={t.search.locationPlaceholder}
-                  className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm"
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  aria-label={t.search.fromDate}
+                  className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm"
                 />
-              </div>
-
-              <div className="lg:col-span-2">
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
-                  {t.search.dateRange}
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    aria-label={t.search.fromDate}
-                    className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm"
-                  />
-                  <span className="text-slate-400 text-sm">-</span>
-                  <input
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    aria-label={t.search.toDate}
-                    className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm"
-                  />
-                  <div className="flex flex-wrap gap-1.5">
-                    {[
-                      { label: t.search.today, days: 0 },
-                      { label: t.search.last7Days, days: 7 },
-                      { label: t.search.last30Days, days: 30 },
-                      { label: t.search.lastYear, days: 365 },
-                    ].map((preset) => (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        onClick={() => applyPresetDays(preset.days)}
-                        className="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[#D8D3E6] dark:border-[#323852] bg-[#F3F1F8] dark:bg-[#1A1F33] hover:border-[#5B3FA0] text-slate-700 dark:text-slate-200 cursor-pointer"
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
+                <span className="text-slate-400 text-sm">-</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  aria-label={t.search.toDate}
+                  className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { label: t.search.today, days: 0 },
+                    { label: t.search.last7Days, days: 7 },
+                    { label: t.search.last30Days, days: 30 },
+                    { label: t.search.lastYear, days: 365 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => applyPresetDays(preset.days)}
+                      className="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[#D8D3E6] dark:border-[#323852] bg-[#F3F1F8] dark:bg-[#1A1F33] hover:border-[#5B3FA0] text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>

@@ -129,15 +129,14 @@ export function ItemCard({
               <Building2 className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               <span className="line-clamp-1">{item.depositUnit}</span>
             </div>
-          ) : (
+          ) : [zoneLabel, item.location].filter(Boolean).length > 0 ? (
             <div className="flex items-start gap-1.5">
               <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#5B3FA0] dark:text-[#A78BFA]" />
               <span className="line-clamp-1">
-                {zoneLabel}
-                {item.location ? `, ${item.location}` : ""}
+                {[zoneLabel, item.location].filter(Boolean).join(", ")}
               </span>
             </div>
-          )}
+          ) : null}
           <div className="flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 shrink-0 text-slate-400" />
             <span>{formatDate(item.eventDate, locale)}</span>

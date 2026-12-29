@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c1222"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="45%">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#94a3b8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <rect width="800" height="520" fill="url(#grid)"/>
+  <rect width="800" height="520" fill="url(#glow)"/>
+  <ellipse cx="400" cy="402" rx="185" ry="24" fill="#020617" fill-opacity="0.45"/>
+  
+    <rect x="210" y="255" width="380" height="118" rx="46" fill="#111827" stroke="#475569" stroke-width="3"/>
+    <path d="M225 314 H575" stroke="#334155" stroke-width="3"/>
+    <rect x="246" y="152" width="124" height="74" rx="24" fill="#38bdf8" fill-opacity="0.14" stroke="#e2e8f0" stroke-width="4"/>
+    <rect x="430" y="152" width="124" height="74" rx="24" fill="#38bdf8" fill-opacity="0.14" stroke="#e2e8f0" stroke-width="4"/>
+    <path d="M370 184 C390 174, 410 174, 430 184" stroke="#e2e8f0" stroke-width="4" fill="none"/>
+    <path d="M246 178 L210 164 M554 178 L590 164" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+  
+  <rect x="28" y="24" width="220" height="34" rx="17" fill="#020617" fill-opacity="0.58" stroke="#94a3b8" stroke-opacity="0.5"/>
+  <circle cx="48" cy="41" r="5" fill="#94a3b8"/>
+  <text x="62" y="46" fill="#f8fafc" font-family="Segoe UI, system-ui, sans-serif" font-size="12.5" font-weight="600">PERSONAL · GLASSES</text>
+  <text x="400" y="476" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="500">Silver Titanium Glasses &amp; Matte Black Case</text>
+</svg>

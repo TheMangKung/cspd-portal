@@ -38,7 +38,6 @@ export function Navbar({ locale }: { locale: Locale }) {
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Build exact TH/EN switch paths for /lofo, /lofo/th/..., and /lofo/en/...
   let thPath = "/lofo";
   let enPath = "/lofo/en";
   const subMatch = pathname.match(/^\/lofo\/(th|en)(\/.*)?$/);
@@ -51,7 +50,7 @@ export function Navbar({ locale }: { locale: Locale }) {
   const navLinks = [
     {
       href: locale === "th" ? "/lofo" : "/lofo/en",
-      label: locale === "th" ? "หน้าหลัก" : "Home",
+      label: t.nav.home,
       icon: Home,
       exactHome: true,
     },
@@ -85,34 +84,34 @@ export function Navbar({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full">
-      {/* Tier 1: Top Walailak Banner (links back to root CSPD services portal) */}
+      {/* Tier 1: Top Walailak Banner */}
       <div
-        className="w-full bg-white dark:bg-[#020617] transition-colors"
+        className="w-full bg-white dark:bg-[#0C0F1A] transition-colors"
         style={{ fontFamily: "var(--font-prompt), var(--font-thai), sans-serif" }}
       >
         <div className="max-w-[1280px] mx-auto px-3 py-[10px] flex items-center justify-center">
           <Link href="/" className="block max-w-full focus:outline-none">
             <img
               src="/brand/wu-top-banner.png"
-              alt="Walailak University — World University Rankings 1201+ | 6th in Thailand"
+              alt="Walailak University"
               className="h-12 sm:h-16 md:h-[75px] w-auto max-w-full object-contain mx-auto dark:hidden"
             />
             <img
               src="/brand/wu-top-banner-dark.png"
-              alt="Walailak University — World University Rankings 1201+ | 6th in Thailand"
+              alt="Walailak University"
               className="h-12 sm:h-16 md:h-[75px] w-auto max-w-full object-contain mx-auto hidden dark:block"
             />
           </Link>
         </div>
       </div>
 
-      {/* Tier 2: Official dssd.wu.ac.th Contact Gradient Bar */}
+      {/* Tier 2: Official DSSD Contact Bar */}
       <div
-        className="relative w-full bg-white dark:bg-[#020617] overflow-hidden transition-colors"
+        className="relative w-full bg-white dark:bg-[#0C0F1A] overflow-hidden transition-colors"
         style={{ fontFamily: "var(--font-prompt), var(--font-thai), sans-serif" }}
       >
         <div
-          className="w-full min-h-[44px] flex items-center justify-center text-white opacity-[0.95]"
+          className="w-full min-h-[44px] flex items-center justify-center text-white opacity-[0.96]"
           style={{
             backgroundImage: "linear-gradient(119deg, #DF5CC7 0%, #223B99 36%)",
           }}
@@ -122,7 +121,7 @@ export function Navbar({ locale }: { locale: Locale }) {
               href={`tel:${SITE_CONFIG.supportPhone.replace(/[^0-9+]/g, "")}`}
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <PhoneCall className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <PhoneCall className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>{SITE_CONFIG.wuSupportLabel}</span>
             </a>
 
@@ -130,7 +129,7 @@ export function Navbar({ locale }: { locale: Locale }) {
               href={`mailto:${SITE_CONFIG.contactEmail}`}
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <Mail className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <Mail className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>{SITE_CONFIG.contactEmail}</span>
             </a>
 
@@ -140,7 +139,7 @@ export function Navbar({ locale }: { locale: Locale }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <FacebookIcon className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <FacebookIcon className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>
                 {locale === "th"
                   ? SITE_CONFIG.facebookLabelTh
@@ -152,7 +151,7 @@ export function Navbar({ locale }: { locale: Locale }) {
               href={`/lofo/${locale}/privacy`}
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <FileText className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <FileText className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>PDPA</span>
             </Link>
           </div>
@@ -160,9 +159,8 @@ export function Navbar({ locale }: { locale: Locale }) {
       </div>
 
       {/* Tier 3: Sticky Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-[#020617]/85 backdrop-blur-md transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
-          {/* Desktop Left Nav Links */}
+      <header className="sticky top-0 z-40 border-b border-[#E5E2EE] dark:border-[#252A3D] bg-white/95 dark:bg-[#0C0F1A]/95 backdrop-blur-md transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
             {navLinks.map((item) => {
               const active = isActive(item.href, item.exactHome);
@@ -172,8 +170,8 @@ export function Navbar({ locale }: { locale: Locale }) {
                   href={item.href}
                   className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/70"
+                      ? "bg-[#5B3FA0]/10 text-[#5B3FA0] dark:bg-[#A78BFA]/15 dark:text-[#C4B5FD] font-semibold"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-[#F3F1F8] dark:text-slate-300 dark:hover:text-white dark:hover:bg-[#1A1F33]"
                   }`}
                 >
                   {item.label}
@@ -182,29 +180,27 @@ export function Navbar({ locale }: { locale: Locale }) {
             })}
           </nav>
 
-          {/* Mobile Left Hamburger Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={t.nav.menu}
-            className="lg:hidden w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer"
+            className="lg:hidden w-9 h-9 rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F8F7FB] dark:bg-[#141827] text-slate-700 dark:text-slate-200 flex items-center justify-center cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          {/* Right Utilities: International TH | EN Toggle + Theme Toggle */}
           <div className="flex items-center gap-2">
             <div
               role="group"
               aria-label={t.nav.switchLang}
-              className="inline-flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-900"
+              className="inline-flex items-center p-0.5 rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F3F1F8] dark:bg-[#141827]"
             >
               <Link
                 href={thPath}
                 className={`px-2.5 py-1 rounded-md text-xs tracking-wide transition-colors ${
                   locale === "th"
-                    ? "bg-white dark:bg-blue-600 text-slate-900 dark:text-white shadow-xs font-bold"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                    ? "bg-[#5B3FA0] text-white font-semibold"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
                 }`}
               >
                 TH
@@ -213,8 +209,8 @@ export function Navbar({ locale }: { locale: Locale }) {
                 href={enPath}
                 className={`px-2.5 py-1 rounded-md text-xs tracking-wide transition-colors ${
                   locale === "en"
-                    ? "bg-white dark:bg-blue-600 text-slate-900 dark:text-white shadow-xs font-bold"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                    ? "bg-[#5B3FA0] text-white font-semibold"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
                 }`}
               >
                 EN
@@ -225,20 +221,19 @@ export function Navbar({ locale }: { locale: Locale }) {
               type="button"
               onClick={toggleTheme}
               aria-label={t.nav.toggleTheme}
-              className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-blue-500/60 transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F8F7FB] dark:bg-[#141827] text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-[#5B3FA0]/60 transition-colors cursor-pointer"
             >
               {theme === "dark" ? (
                 <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-slate-700" />
+                <Moon className="w-4 h-4 text-[#5B3FA0]" />
               )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b1224] px-4 py-3 space-y-1">
+          <div className="lg:hidden border-t border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] px-4 py-3 space-y-1">
             {navLinks.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href, item.exactHome);
@@ -249,8 +244,8 @@ export function Navbar({ locale }: { locale: Locale }) {
                   onClick={() => setMobileOpen(false)}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
                     active
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300"
-                      : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                      ? "bg-[#5B3FA0]/10 text-[#5B3FA0] dark:bg-[#A78BFA]/15 dark:text-[#C4B5FD] font-semibold"
+                      : "text-slate-700 dark:text-slate-200 hover:bg-[#F3F1F8] dark:hover:bg-[#1A1F33]"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -258,7 +253,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                 </Link>
               );
             })}
-            <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div className="pt-2 mt-2 border-t border-[#E5E2EE] dark:border-[#252A3D] flex items-center justify-between gap-2">
               <Link
                 href={`/lofo/${locale}/about`}
                 onClick={() => setMobileOpen(false)}
@@ -269,7 +264,7 @@ export function Navbar({ locale }: { locale: Locale }) {
               <Link
                 href="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-slate-800 dark:text-blue-300 border border-slate-700"
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#5B3FA0] text-white"
               >
                 {t.nav.admin}
               </Link>

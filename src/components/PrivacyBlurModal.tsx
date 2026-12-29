@@ -78,8 +78,8 @@ export function PrivacyBlurModal({
       const rw = Math.abs(currentDraft.w);
       const rh = Math.abs(currentDraft.h);
       ctx.save();
-      ctx.fillStyle = "rgba(59, 130, 246, 0.25)";
-      ctx.strokeStyle = "#3b82f6";
+      ctx.fillStyle = "rgba(91, 63, 160, 0.25)";
+      ctx.strokeStyle = "#5B3FA0";
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 4]);
       ctx.fillRect(rx, ry, rw, rh);
@@ -211,7 +211,7 @@ export function PrivacyBlurModal({
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            {t.report.blurReset}
+            {t.report.blurClear}
           </button>
 
           <div className="flex items-center gap-2">
@@ -220,13 +220,13 @@ export function PrivacyBlurModal({
               onClick={onClose}
               className="px-4 py-2 rounded-lg text-sm font-medium border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer"
             >
-              {t.report.blurCancel}
+              {t.report.cancel}
             </button>
             <button
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] disabled:opacity-60 text-white cursor-pointer"
             >
               <Save className="w-4 h-4" />
               {saving ? t.report.uploading : t.report.blurSave}

@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
+import { WU_CAMPUS_PLACES } from "@/lib/campus-places";
 import { CATEGORY_GROUPS, TRACKING_SERVICES } from "@/lib/categories";
 import type { SessionOfficer } from "@/lib/auth";
 import type {
@@ -83,7 +84,7 @@ function emptyCaseForm(): CaseFormState {
     depositUnit: "",
     title: "",
     description: "",
-    zone: SITE_CONFIG.defaultZones[0]?.id || "main-lobby",
+    zone: SITE_CONFIG.defaultZones[0]?.id || "thaiburi-admin",
     location: "",
     eventDate: new Date().toISOString().slice(0, 10),
     categories: [],
@@ -134,13 +135,10 @@ function itemToForm(item: AdminItem): CaseFormState {
 }
 
 const STATUS_BADGE: Record<ItemStatus, string> = {
-  active:
-    "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-  returned:
-    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-  pending: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30",
-  archived:
-    "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
+  active: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+  returned: "bg-[#0F766E]/15 text-[#0F766E] dark:text-teal-300",
+  pending: "bg-[#223B99]/15 text-[#223B99] dark:text-indigo-300",
+  archived: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
 };
 
 const STATUS_LABEL: Record<ItemStatus, string> = {
@@ -161,16 +159,13 @@ export function AdminDashboardClient({
     null
   );
 
-  // Login state
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
-  // Tabs
   const [tab, setTab] = useState<"cases" | "users" | "security">("cases");
 
-  // Cases state
   const [items, setItems] = useState<AdminItem[]>([]);
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [q, setQ] = useState("");
@@ -183,7 +178,6 @@ export function AdminDashboardClient({
     null
   );
 
-  // Full create/edit modal
   const [caseModalMode, setCaseModalMode] = useState<"create" | "edit" | null>(null);
   const [editingItem, setEditingItem] = useState<AdminItem | null>(null);
   const [caseForm, setCaseForm] = useState<CaseFormState>(emptyCaseForm());
@@ -191,18 +185,15 @@ export function AdminDashboardClient({
   const [savingCase, setSavingCase] = useState(false);
   const [caseModalError, setCaseModalError] = useState("");
 
-  // Quick handover modal
   const [handoverItem, setHandoverItem] = useState<AdminItem | null>(null);
   const [handoverNote, setHandoverNote] = useState("");
   const [deskRef, setDeskRef] = useState("");
   const [savingHandover, setSavingHandover] = useState(false);
 
-  // Wipe all confirmation modal
   const [wipeModalOpen, setWipeModalOpen] = useState(false);
   const [wipeConfirmText, setWipeConfirmText] = useState("");
   const [wipingAll, setWipingAll] = useState(false);
 
-  // Admin users state
   const [adminUsers, setAdminUsers] = useState<AdminUserPublic[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [newUserUsername, setNewUserUsername] = useState("");
@@ -217,7 +208,6 @@ export function AdminDashboardClient({
   const [editUserPassword, setEditUserPassword] = useState("");
   const [savingUserEdit, setSavingUserEdit] = useState(false);
 
-  // Password change state
   const [curPw, setCurPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [pwStatus, setPwStatus] = useState<{ ok?: boolean; msg: string } | null>(null);
@@ -312,7 +302,7 @@ export function AdminDashboardClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setLoginError(data.error || "Invalid credentials");
+        setLoginError(data.error || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
         return;
       }
       setOfficer(data.officer);
@@ -379,7 +369,7 @@ export function AdminDashboardClient({
       caseForm.managePin.trim() &&
       (caseForm.managePin.trim().length < 4 || caseForm.managePin.trim().length > 20)
     ) {
-      setCaseModalError("รหัสปิดเคสต้องยาว 4–20 ตัวอักษร");
+      setCaseModalError("รหัสปิดเคสต้องยาว 4-20 ตัวอักษร");
       return;
     }
 
@@ -487,11 +477,7 @@ export function AdminDashboardClient({
   };
 
   const deleteSingleItem = async (id: number) => {
-    if (
-      !window.confirm(
-        "ต้องการลบรายการนี้ออกจากฐานข้อมูลอย่างถาวรใช่หรือไม่?"
-      )
-    ) {
+    if (!window.confirm("ต้องการลบรายการนี้ออกจากฐานข้อมูลอย่างถาวรใช่หรือไม่?")) {
       return;
     }
     const res = await fetch(`/api/admin/items/${id}`, { method: "DELETE" });
@@ -636,35 +622,35 @@ export function AdminDashboardClient({
     });
     const data = await res.json();
     if (!res.ok) {
-      setPwStatus({ ok: false, msg: data.error || "Failed" });
+      setPwStatus({ ok: false, msg: data.error || "เปลี่ยนรหัสผ่านไม่สำเร็จ" });
       return;
     }
     setCurPw("");
     setNewPw("");
-    setPwStatus({ ok: true, msg: "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว / Password updated." });
+    setPwStatus({ ok: true, msg: "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว" });
   };
 
   // LOGIN SCREEN
   if (!officer) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 thai-lattice-bg">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-7 sm:p-8 shadow-xl space-y-6">
+      <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-[#F8F7FB] dark:bg-[#0C0F1A]">
+        <div className="w-full max-w-sm rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-7 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto shadow-md shadow-blue-600/30">
-              <Lock className="w-6 h-6" />
+            <div className="w-11 h-11 rounded-lg bg-[#5B3FA0] text-white flex items-center justify-center mx-auto">
+              <Lock className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-              LOFO Officer Admin
+            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+              เข้าสู่ระบบผู้ดูแล LOFO
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              เข้าสู่ระบบสำหรับเจ้าหน้าที่จัดการเคสของหาย-เก็บได้ (/admin)
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              สำหรับเจ้าหน้าที่ศูนย์ส่งเสริมและพัฒนานักศึกษา
             </p>
           </div>
 
           <form onSubmit={(e) => void handleLogin(e)} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Username
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                ชื่อผู้ใช้
               </label>
               <input
                 type="text"
@@ -672,13 +658,13 @@ export function AdminDashboardClient({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="ชื่อผู้ใช้ / Username"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Password
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                รหัสผ่าน
               </label>
               <input
                 type="password"
@@ -686,12 +672,12 @@ export function AdminDashboardClient({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
               />
             </div>
 
             {loginError && (
-              <div className="rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/35 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
+              <div className="rounded-lg border border-[#C81E3A]/30 bg-[#C81E3A]/10 px-3 py-2 text-xs font-semibold text-[#C81E3A] dark:text-rose-300">
                 {loginError}
               </div>
             )}
@@ -699,20 +685,20 @@ export function AdminDashboardClient({
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] disabled:opacity-60 text-white flex items-center justify-center gap-2 cursor-pointer"
             >
               {loggingIn && <Loader2 className="w-4 h-4 animate-spin" />}
-              เข้าสู่ระบบ / Sign In
+              เข้าสู่ระบบ
             </button>
           </form>
 
           <div className="text-center">
             <Link
               href="/lofo"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-500"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#5B3FA0] dark:hover:text-[#C4B5FD]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              กลับหน้าเว็บไซต์หลัก / Back to Public Site
+              กลับหน้าหลัก
             </Link>
           </div>
         </div>
@@ -720,19 +706,23 @@ export function AdminDashboardClient({
     );
   }
 
-  // AUTHENTICATED DASHBOARD
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#020617]">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#050b18]/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div className="min-h-screen flex flex-col bg-[#F8F7FB] dark:bg-[#0C0F1A]">
+      <datalist id="wu-campus-places-admin">
+        {WU_CAMPUS_PLACES.map((p) => (
+          <option key={p.th} value={p.th} />
+        ))}
+      </datalist>
+
+      <header className="sticky top-0 z-30 border-b border-[#E5E2EE] dark:border-[#252A3D] bg-white/95 dark:bg-[#0C0F1A]/95 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-8 h-8 rounded-lg bg-[#5B3FA0] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight truncate">
-                LOFO Officer Console
+              <div className="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
+                ระบบจัดการ LOFO
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {officer.displayName} ({officer.username})
@@ -740,10 +730,10 @@ export function AdminDashboardClient({
             </div>
             {dbInfo && (
               <span
-                className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${
+                className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${
                   dbInfo.engine === "mysql"
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                    : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                    ? "bg-[#0F766E]/10 text-[#0F766E] dark:text-teal-300 border-[#0F766E]/30"
+                    : "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30"
                 }`}
               >
                 <Database className="w-3 h-3" />
@@ -755,63 +745,65 @@ export function AdminDashboardClient({
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/lofo"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-200 hover:border-[#5B3FA0]"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              หน้าเว็บหลัก
+              ดูหน้าเว็บ
             </Link>
             <button
               type="button"
               onClick={toggleTheme}
-              className="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-[#D8D3E6] dark:border-[#323852] flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
               aria-label="Toggle theme"
             >
               {theme === "dark" ? (
                 <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4" />
+                <Moon className="w-4 h-4 text-[#5B3FA0]" />
               )}
             </button>
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-600/20 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C81E3A]/10 text-[#C81E3A] dark:text-rose-300 hover:bg-[#C81E3A]/20 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              ออก
+              ออกจากระบบ
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        {/* Live 5 KPIs */}
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-5">
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
-              { label: "เคสทั้งหมด", val: stats.totalCases, cls: "text-blue-600 dark:text-blue-400" },
-              { label: "กำลังดำเนินการ", val: stats.activeCases, cls: "text-amber-600 dark:text-amber-400" },
-              { label: "คืนสำเร็จแล้ว", val: stats.successfulReturns, cls: "text-emerald-600 dark:text-emerald-400" },
-              { label: "แจ้งของหาย", val: stats.lostItems, cls: "text-rose-600 dark:text-rose-400" },
-              { label: "แจ้งเก็บได้", val: stats.foundItems, cls: "text-sky-600 dark:text-sky-400" },
+              { label: "เคสทั้งหมด", val: stats.totalCases, top: "border-t-[#5B3FA0]" },
+              { label: "กำลังดำเนินการ", val: stats.activeCases, top: "border-t-amber-500" },
+              { label: "คืนสำเร็จแล้ว", val: stats.successfulReturns, top: "border-t-[#0F766E]" },
+              { label: "แจ้งของหาย", val: stats.lostItems, top: "border-t-[#C81E3A]" },
+              { label: "แจ้งเก็บได้", val: stats.foundItems, top: "border-t-[#223B99]" },
             ].map((k) => (
               <div
                 key={k.label}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4"
+                className={`rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] border-t-2 ${k.top} bg-white dark:bg-[#141827] p-4`}
               >
-                <div className={`text-2xl font-extrabold tabular-nums ${k.cls}`}>{k.val}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{k.label}</div>
+                <div className="text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  {k.val}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {k.label}
+                </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-[#E5E2EE] dark:border-[#252A3D] pb-3">
           {[
             { id: "cases", label: "จัดการเคสทั้งหมด", icon: Archive },
-            { id: "users", label: "จัดการบัญชีแอดมิน", icon: Users },
-            { id: "security", label: "ความปลอดภัย / รหัสผ่าน", icon: KeyRound },
+            { id: "users", label: "จัดการบัญชีผู้ดูแล", icon: Users },
+            { id: "security", label: "เปลี่ยนรหัสผ่าน", icon: KeyRound },
           ].map((tb) => {
             const Icon = tb.icon;
             const active = tab === tb.id;
@@ -820,10 +812,10 @@ export function AdminDashboardClient({
                 key={tb.id}
                 type="button"
                 onClick={() => setTab(tb.id as "cases" | "users" | "security")}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-blue-600 text-white"
-                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500"
+                    ? "bg-[#5B3FA0] text-white"
+                    : "bg-white dark:bg-[#141827] border border-[#E5E2EE] dark:border-[#252A3D] text-slate-700 dark:text-slate-300 hover:border-[#5B3FA0]"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -833,48 +825,45 @@ export function AdminDashboardClient({
           })}
         </div>
 
-        {/* Global Action Toast */}
         {actionNotice && (
           <div
-            className={`rounded-xl border px-4 py-2.5 text-sm font-medium ${
+            className={`rounded-lg border px-4 py-2.5 text-sm font-medium ${
               actionNotice.ok
-                ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                : "border-rose-400/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                ? "border-[#0F766E]/35 bg-[#0F766E]/10 text-[#0F766E] dark:text-teal-300"
+                : "border-[#C81E3A]/35 bg-[#C81E3A]/10 text-[#C81E3A] dark:text-rose-300"
             }`}
           >
             {actionNotice.msg}
           </div>
         )}
 
-        {/* TAB 1: CASES MANAGEMENT */}
         {tab === "cases" && (
           <div className="space-y-4">
-            {/* Search & Filters */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-4 space-y-3">
-              <div className="flex flex-col lg:flex-row gap-3">
+            <div className="rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-4 space-y-3">
+              <div className="flex flex-col lg:flex-row gap-2.5">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder="ค้นหาชื่อสิ่งของ ผู้แจ้ง สถานที่ หรือชื่อหน่วยงานที่ฝาก..."
-                    className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="ค้นหาชื่อสิ่งของ ผู้แจ้ง สถานที่ หรือชื่อหน่วยงานที่ฝาก"
+                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40"
                   />
                 </div>
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
                   <option value="all">ทุกประเภท</option>
-                  <option value="lost">ของหาย (Lost)</option>
-                  <option value="found">เก็บได้ (Found)</option>
+                  <option value="lost">ของหาย</option>
+                  <option value="found">เก็บได้</option>
                 </select>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
                   <option value="all">ทุกสถานะ</option>
                   <option value="active">กำลังดำเนินการ</option>
@@ -885,30 +874,29 @@ export function AdminDashboardClient({
                 <select
                   value={custodyFilter}
                   onChange={(e) => setCustodyFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="all">ทุกรูปแบบการเก็บ</option>
+                  <option value="all">ทุกรูปแบบการดูแล</option>
                   <option value="keeper">เก็บไว้กับผู้พบ</option>
                   <option value="deposited">ฝากไว้ที่หน่วยงาน</option>
-                  <option value="none">ของหาย (ไม่มีการฝาก)</option>
+                  <option value="none">ของหาย</option>
                 </select>
                 <button
                   type="button"
                   onClick={() => void loadItems()}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-200 hover:border-[#5B3FA0] cursor-pointer"
                 >
                   <RefreshCw className={`w-4 h-4 ${loadingItems ? "animate-spin" : ""}`} />
                   รีเฟรช
                 </button>
               </div>
 
-              {/* Action Toolbar */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="pt-3 border-t border-[#E5E2EE] dark:border-[#252A3D] flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={openCreateModal}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     สร้างเคสใหม่
@@ -916,18 +904,18 @@ export function AdminDashboardClient({
                   <a
                     href="/api/admin/items/export"
                     download
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-200 hover:border-[#5B3FA0]"
                   >
                     <Download className="w-4 h-4" />
                     ส่งออก CSV
                   </a>
                   {items.length > 0 && (
-                    <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                    <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={allSelected}
                         onChange={toggleSelectAll}
-                        className="w-4 h-4 rounded border-slate-300 text-blue-600"
+                        className="w-4 h-4 rounded border-slate-300 text-[#5B3FA0]"
                       />
                       เลือกทั้งหมด ({items.length})
                     </label>
@@ -939,7 +927,7 @@ export function AdminDashboardClient({
                     <button
                       type="button"
                       onClick={() => void deleteSelectedItems()}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#C81E3A] hover:bg-[#A61730] text-white cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                       ลบที่เลือก ({selectedIds.length})
@@ -951,7 +939,7 @@ export function AdminDashboardClient({
                       setWipeConfirmText("");
                       setWipeModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[#C81E3A]/35 bg-[#C81E3A]/10 text-[#C81E3A] dark:text-rose-300 hover:bg-[#C81E3A]/20 cursor-pointer"
                   >
                     <AlertTriangle className="w-4 h-4" />
                     ล้างข้อมูลทั้งหมด
@@ -960,20 +948,19 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Cases List */}
             {loadingItems ? (
               <div className="py-16 text-center text-sm text-slate-500">
                 <Loader2 className="w-5 h-5 animate-spin inline mr-2" />
                 กำลังโหลดข้อมูล...
               </div>
             ) : items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 py-14 px-6 text-center space-y-3">
-                <Package className="w-10 h-10 mx-auto text-slate-400" />
-                <div className="text-base font-bold text-slate-800 dark:text-slate-200">
+              <div className="rounded-xl border border-dashed border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] py-14 px-6 text-center space-y-2">
+                <Package className="w-9 h-9 mx-auto text-slate-400" />
+                <div className="text-base font-semibold text-slate-800 dark:text-slate-200">
                   ยังไม่มีรายการเคสในฐานข้อมูล
                 </div>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                  ฐานข้อมูลสะอาดพร้อมใช้งานจริงแล้ว สามารถรอผู้ใช้แจ้งเรื่องหรือกด &quot;สร้างเคสใหม่&quot; ด้านบนได้ทันที
+                  รายการที่ผู้ใช้แจ้งเข้ามาจะแสดงที่นี่ หรือกดปุ่มสร้างเคสใหม่ด้านบน
                 </p>
               </div>
             ) : (
@@ -983,14 +970,13 @@ export function AdminDashboardClient({
                   return (
                     <div
                       key={item.id}
-                      className={`rounded-2xl border bg-white dark:bg-[#0f172a] p-4 sm:p-5 transition-colors ${
+                      className={`rounded-xl border bg-white dark:bg-[#141827] p-4 sm:p-5 transition-colors ${
                         isChecked
-                          ? "border-blue-500 ring-1 ring-blue-500/40"
-                          : "border-slate-200 dark:border-slate-800"
+                          ? "border-[#5B3FA0] ring-1 ring-[#5B3FA0]/30"
+                          : "border-[#E5E2EE] dark:border-[#252A3D]"
                       }`}
                     >
                       <div className="flex flex-col lg:flex-row gap-4 justify-between">
-                        {/* Left: Checkbox + Thumbnail + Details */}
                         <div className="flex gap-3.5 min-w-0 flex-1">
                           <div className="pt-1 shrink-0">
                             <input
@@ -998,11 +984,11 @@ export function AdminDashboardClient({
                               checked={isChecked}
                               onChange={() => toggleSelectOne(item.id)}
                               aria-label={`Select item ${item.id}`}
-                              className="w-4 h-4 rounded border-slate-300 text-blue-600 cursor-pointer"
+                              className="w-4 h-4 rounded border-slate-300 text-[#5B3FA0] cursor-pointer"
                             />
                           </div>
 
-                          <div className="w-20 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/40 shrink-0 hidden sm:flex items-center justify-center text-slate-500">
+                          <div className="w-20 h-16 rounded-lg overflow-hidden bg-[#F3F1F8] dark:bg-[#1A1F33] shrink-0 hidden sm:flex items-center justify-center text-slate-400">
                             {item.images[0] ? (
                               <img
                                 src={item.images[0]}
@@ -1010,7 +996,7 @@ export function AdminDashboardClient({
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Package className="w-6 h-6" />
+                              <Package className="w-5 h-5" />
                             )}
                           </div>
 
@@ -1020,35 +1006,35 @@ export function AdminDashboardClient({
                                 #{item.id}
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                                   item.type === "lost"
-                                    ? "bg-rose-600 text-white"
-                                    : "bg-emerald-600 text-white"
+                                    ? "bg-[#C81E3A] text-white"
+                                    : "bg-[#0F766E] text-white"
                                 }`}
                               >
                                 {item.type === "lost" ? "ของหาย" : "เก็บได้"}
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${STATUS_BADGE[item.status]}`}
+                                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${STATUS_BADGE[item.status]}`}
                               >
                                 {STATUS_LABEL[item.status]}
                               </span>
                               {item.type === "found" && item.custodyMode === "keeper" && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/15 text-amber-800 dark:text-amber-300">
                                   <Hand className="w-3 h-3" />
                                   เก็บไว้กับผู้พบ
                                 </span>
                               )}
                               {item.type === "found" && item.custodyMode === "deposited" && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#223B99]/10 text-[#223B99] dark:text-indigo-300">
                                   <Building2 className="w-3 h-3" />
                                   {item.depositUnit || "ฝากหน่วยงาน"}
                                 </span>
                               )}
                               {item.hasManagePin && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F3F1F8] dark:bg-[#1A1F33] text-slate-600 dark:text-slate-300">
                                   <KeyRound className="w-3 h-3" />
-                                  มี PIN
+                                  มีรหัสปิดเคส
                                 </span>
                               )}
                               <span className="text-xs text-slate-400">
@@ -1056,7 +1042,7 @@ export function AdminDashboardClient({
                               </span>
                             </div>
 
-                            <div className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
+                            <div className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">
                               {item.title}
                             </div>
 
@@ -1066,49 +1052,47 @@ export function AdminDashboardClient({
                               </p>
                             )}
 
-                            {/* Full Unmasked Contact Details */}
                             <div className="pt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-300">
                               {item.reporterName && (
                                 <span className="font-semibold">{item.reporterName}</span>
                               )}
                               {item.contactPhone && (
-                                <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-mono">
+                                <span className="inline-flex items-center gap-1 text-[#5B3FA0] dark:text-[#C4B5FD] font-mono">
                                   <Phone className="w-3 h-3" /> {item.contactPhone}
                                 </span>
                               )}
                               {item.contactLine && (
-                                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-mono">
+                                <span className="inline-flex items-center gap-1 text-[#0F766E] dark:text-teal-300 font-mono">
                                   <MessageCircle className="w-3 h-3" /> {item.contactLine}
                                 </span>
                               )}
                               {item.contactEmail && (
-                                <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-mono">
+                                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 font-mono">
                                   <Mail className="w-3 h-3" /> {item.contactEmail}
                                 </span>
                               )}
                             </div>
 
                             {item.verificationHint && (
-                              <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1 inline-block">
+                              <div className="text-xs text-amber-800 dark:text-amber-300 bg-amber-500/10 rounded-md px-2.5 py-1 inline-block">
                                 คำถามยืนยัน: {item.verificationHint}
                               </div>
                             )}
 
                             {item.handoverNote && (
-                              <div className="text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-1 inline-block ml-1">
+                              <div className="text-xs text-[#0F766E] dark:text-teal-300 bg-[#0F766E]/10 rounded-md px-2.5 py-1 inline-block ml-1">
                                 หมายเหตุส่งมอบ: {item.handoverNote}
                               </div>
                             )}
                           </div>
                         </div>
 
-                        {/* Right: Controls */}
                         <div className="flex flex-wrap lg:flex-col items-start lg:items-end justify-start gap-2 shrink-0">
                           <div className="flex flex-wrap gap-1.5">
                             <button
                               type="button"
                               onClick={() => openEditModal(item)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                               แก้ไขทั้งหมด
@@ -1121,7 +1105,7 @@ export function AdminDashboardClient({
                                   setHandoverNote(item.handoverNote || "");
                                   setDeskRef(item.deskReference || "");
                                 }}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F766E] hover:bg-[#0D625C] text-white cursor-pointer"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 คืนสำเร็จ
@@ -1133,13 +1117,10 @@ export function AdminDashboardClient({
                             <select
                               value={item.status}
                               onChange={(e) =>
-                                void quickUpdateStatus(
-                                  item.id,
-                                  e.target.value as ItemStatus
-                                )
+                                void quickUpdateStatus(item.id, e.target.value as ItemStatus)
                               }
                               aria-label="Change item status"
-                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-xs text-slate-800 dark:text-slate-200 cursor-pointer"
                             >
                               <option value="active">กำลังดำเนินการ</option>
                               <option value="returned">คืนเจ้าของแล้ว</option>
@@ -1150,7 +1131,7 @@ export function AdminDashboardClient({
                             <Link
                               href={`/lofo/th/item/${item.slug}`}
                               target="_blank"
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-500"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#D8D3E6] dark:border-[#323852] text-slate-600 dark:text-slate-300 hover:border-[#5B3FA0]"
                               title="เปิดหน้าประกาศ"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -1159,7 +1140,7 @@ export function AdminDashboardClient({
                             <button
                               type="button"
                               onClick={() => void deleteSingleItem(item.id)}
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#C81E3A]/30 bg-[#C81E3A]/10 text-[#C81E3A] dark:text-rose-400 hover:bg-[#C81E3A]/20 cursor-pointer"
                               title="ลบถาวร"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1175,18 +1156,17 @@ export function AdminDashboardClient({
           </div>
         )}
 
-        {/* TAB 2: ADMIN USERS MANAGEMENT */}
         {tab === "users" && (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            <div className="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-5 sm:p-6 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+            <div className="lg:col-span-3 rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                  บัญชีผู้ดูแลระบบทั้งหมด ({adminUsers.length})
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  บัญชีผู้ดูแลทั้งหมด ({adminUsers.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => void loadUsers()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-600 dark:text-slate-300 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingUsers ? "animate-spin" : ""}`} />
                   รีเฟรช
@@ -1195,10 +1175,10 @@ export function AdminDashboardClient({
 
               {userNotice && (
                 <div
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+                  className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
                     userNotice.ok
-                      ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : "border-rose-400/40 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                      ? "border-[#0F766E]/35 bg-[#0F766E]/10 text-[#0F766E] dark:text-teal-300"
+                      : "border-[#C81E3A]/35 bg-[#C81E3A]/10 text-[#C81E3A] dark:text-rose-300"
                   }`}
                 >
                   {userNotice.msg}
@@ -1211,25 +1191,25 @@ export function AdminDashboardClient({
                   return (
                     <div
                       key={u.id}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900 dark:text-white text-sm">
+                          <span className="font-semibold text-slate-900 dark:text-white text-sm">
                             {u.displayName}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-300 uppercase">
-                            {u.role}
+                          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#5B3FA0]/10 text-[#5B3FA0] dark:text-[#C4B5FD]">
+                            {u.role === "admin" ? "ผู้ดูแลหลัก" : "เจ้าหน้าที่"}
                           </span>
                           {isSelf && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#0F766E]/10 text-[#0F766E] dark:text-teal-300">
                               กำลังใช้งาน
                             </span>
                           )}
                         </div>
                         <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                          @{u.username}
-                          {u.createdAt ? ` · สร้างเมื่อ ${u.createdAt.slice(0, 10)}` : ""}
+                          {u.username}
+                          {u.createdAt ? ` สร้างเมื่อ ${u.createdAt.slice(0, 10)}` : ""}
                         </div>
                       </div>
 
@@ -1237,16 +1217,16 @@ export function AdminDashboardClient({
                         <button
                           type="button"
                           onClick={() => openUserEdit(u)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-500 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-200 hover:border-[#5B3FA0] cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
-                          แก้ไข / รีเซ็ต
+                          แก้ไข
                         </button>
                         <button
                           type="button"
                           disabled={isSelf || adminUsers.length <= 1}
                           onClick={() => void removeAdminUser(u)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-rose-500/20 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[#C81E3A]/30 bg-[#C81E3A]/10 text-[#C81E3A] dark:text-rose-400 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#C81E3A]/20 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           ลบ
@@ -1258,19 +1238,18 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Add New Admin Form */}
             <form
               onSubmit={(e) => void createNewAdminUser(e)}
-              className="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-5 sm:p-6 space-y-4 h-fit"
+              className="lg:col-span-2 rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-5 space-y-4 h-fit"
             >
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-blue-600" />
-                เพิ่มบัญชีแอดมินใหม่
+              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-[#5B3FA0] dark:text-[#A78BFA]" />
+                เพิ่มบัญชีผู้ดูแลใหม่
               </h2>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Username (ภาษาอังกฤษ/ตัวเลข 3–32 ตัว)
+                  ชื่อผู้ใช้ (ตัวอักษรอังกฤษหรือตัวเลข 3-32 ตัว)
                 </label>
                 <input
                   type="text"
@@ -1278,37 +1257,37 @@ export function AdminDashboardClient({
                   value={newUserUsername}
                   onChange={(e) => setNewUserUsername(e.target.value)}
                   placeholder="staff_cspd"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  ชื่อที่แสดง (Display Name)
+                  ชื่อที่แสดง
                 </label>
                 <input
                   type="text"
                   required
                   value={newUserDisplay}
                   onChange={(e) => setNewUserDisplay(e.target.value)}
-                  placeholder="เจ้าหน้าที่งานวินัย"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  placeholder="เจ้าหน้าที่งานส่งเสริมนักศึกษา"
+                  className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  บทบาท (Role)
+                  ระดับสิทธิ์
                 </label>
                 <select
                   value={newUserRole}
                   onChange={(e) =>
                     setNewUserRole(e.target.value === "admin" ? "admin" : "officer")
                   }
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="officer">Officer</option>
-                  <option value="admin">Admin</option>
+                  <option value="officer">เจ้าหน้าที่</option>
+                  <option value="admin">ผู้ดูแลหลัก</option>
                 </select>
               </div>
 
@@ -1322,30 +1301,28 @@ export function AdminDashboardClient({
                   minLength={6}
                   value={newUserPassword}
                   onChange={(e) => setNewUserPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={creatingUser}
-                className="w-full py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white cursor-pointer"
+                className="w-full py-2.5 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] disabled:opacity-60 text-white cursor-pointer"
               >
-                {creatingUser ? "กำลังสร้าง..." : "สร้างบัญชีแอดมิน"}
+                {creatingUser ? "กำลังสร้าง..." : "สร้างบัญชี"}
               </button>
             </form>
           </div>
         )}
 
-        {/* TAB 3: SELF SECURITY */}
         {tab === "security" && (
           <form
             onSubmit={(e) => void changePassword(e)}
-            className="max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 space-y-4"
+            className="max-w-md rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-6 space-y-4"
           >
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              เปลี่ยนรหัสผ่านบัญชีของฉัน ({officer.username})
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              เปลี่ยนรหัสผ่าน ({officer.username})
             </h2>
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -1356,7 +1333,7 @@ export function AdminDashboardClient({
                 required
                 value={curPw}
                 onChange={(e) => setCurPw(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
             <div>
@@ -1369,15 +1346,15 @@ export function AdminDashboardClient({
                 minLength={6}
                 value={newPw}
                 onChange={(e) => setNewPw(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
             {pwStatus && (
               <div
-                className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+                className={`rounded-lg px-3 py-2 text-xs font-semibold ${
                   pwStatus.ok
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                    : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                    ? "bg-[#0F766E]/15 text-[#0F766E] dark:text-teal-300"
+                    : "bg-[#C81E3A]/15 text-[#C81E3A] dark:text-rose-300"
                 }`}
               >
                 {pwStatus.msg}
@@ -1385,9 +1362,9 @@ export function AdminDashboardClient({
             )}
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+              className="px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white cursor-pointer"
             >
-              อัปเดตรหัสผ่าน
+              บันทึกรหัสผ่านใหม่
             </button>
           </form>
         )}
@@ -1398,13 +1375,13 @@ export function AdminDashboardClient({
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
           <form
             onSubmit={(e) => void saveCaseForm(e)}
-            className="w-full max-w-3xl my-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-3xl my-6 rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-6 space-y-5 shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between border-b border-[#E5E2EE] dark:border-[#252A3D] pb-3">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 {caseModalMode === "create"
-                  ? "สร้างเคสใหม่ (Admin)"
-                  : `แก้ไขเคสทั้งหมด #${editingItem?.id}`}
+                  ? "สร้างเคสใหม่"
+                  : `แก้ไขเคส #${editingItem?.id}`}
               </h3>
               <button
                 type="button"
@@ -1419,12 +1396,11 @@ export function AdminDashboardClient({
             </div>
 
             {caseModalError && (
-              <div className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
+              <div className="rounded-lg border border-[#C81E3A]/35 bg-[#C81E3A]/10 px-3.5 py-2 text-xs font-semibold text-[#C81E3A] dark:text-rose-300">
                 {caseModalError}
               </div>
             )}
 
-            {/* Section 1: Basic */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -1446,10 +1422,10 @@ export function AdminDashboardClient({
                             : prev.custodyMode,
                     }));
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="found">เก็บได้ (Found)</option>
-                  <option value="lost">ของหาย (Lost)</option>
+                  <option value="found">เก็บได้</option>
+                  <option value="lost">ของหาย</option>
                 </select>
               </div>
               <div>
@@ -1464,12 +1440,12 @@ export function AdminDashboardClient({
                       status: e.target.value as ItemStatus,
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="active">กำลังดำเนินการ (active)</option>
-                  <option value="returned">คืนเจ้าของแล้ว (returned)</option>
-                  <option value="pending">รอตรวจสอบ (pending)</option>
-                  <option value="archived">เก็บเข้าคลัง (archived)</option>
+                  <option value="active">กำลังดำเนินการ</option>
+                  <option value="returned">คืนเจ้าของแล้ว</option>
+                  <option value="pending">รอตรวจสอบ</option>
+                  <option value="archived">เก็บเข้าคลัง</option>
                 </select>
               </div>
               <div>
@@ -1483,14 +1459,14 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, eventDate: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                ชื่อรายการ / หัวข้อประกาศ *
+                ชื่อรายการ *
               </label>
               <input
                 type="text"
@@ -1499,7 +1475,7 @@ export function AdminDashboardClient({
                 onChange={(e) =>
                   setCaseForm((prev) => ({ ...prev, title: e.target.value }))
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
@@ -1513,23 +1489,23 @@ export function AdminDashboardClient({
                 onChange={(e) =>
                   setCaseForm((prev) => ({ ...prev, description: e.target.value }))
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  โซน / อาคาร
+                  โซนในมหาวิทยาลัยวลัยลักษณ์
                 </label>
                 <select
                   value={caseForm.zone}
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, zone: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="">-- ไม่ระบุ --</option>
+                  <option value="">ไม่ระบุ</option>
                   {SITE_CONFIG.defaultZones.map((z) => (
                     <option key={z.id} value={z.id}>
                       {z.th}
@@ -1539,23 +1515,23 @@ export function AdminDashboardClient({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  จุดที่พบ / จุดที่คาดว่าหาย
+                  จุดที่พบหรือจุดที่คาดว่าหาย
                 </label>
                 <input
                   type="text"
+                  list="wu-campus-places-admin"
                   value={caseForm.location}
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, location: e.target.value }))
                   }
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
             </div>
 
-            {/* Section 2: Custody (Found only) */}
             {caseForm.type === "found" && (
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 space-y-3">
-                <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div className="rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F8F7FB] dark:bg-[#0C0F1A] p-4 space-y-3">
+                <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   รูปแบบการดูแลของที่เก็บได้
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1566,11 +1542,11 @@ export function AdminDashboardClient({
                     }
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       caseForm.custodyMode === "keeper"
-                        ? "bg-amber-500 text-slate-950 border-amber-500"
-                        : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                        ? "bg-[#5B3FA0] text-white border-[#5B3FA0]"
+                        : "border-[#D8D3E6] dark:border-[#323852] text-slate-600 dark:text-slate-300"
                     }`}
                   >
-                    เก็บไว้กับผู้พบ (keeper)
+                    เก็บไว้กับผู้พบ
                   </button>
                   <button
                     type="button"
@@ -1579,11 +1555,11 @@ export function AdminDashboardClient({
                     }
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                       caseForm.custodyMode === "deposited"
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                        ? "bg-[#223B99] text-white border-[#223B99]"
+                        : "border-[#D8D3E6] dark:border-[#323852] text-slate-600 dark:text-slate-300"
                     }`}
                   >
-                    ฝากไว้ที่หน่วยงาน (deposited)
+                    ฝากไว้ที่หน่วยงาน
                   </button>
                 </div>
 
@@ -1591,10 +1567,11 @@ export function AdminDashboardClient({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        ชื่อหน่วยงาน / จุดที่ฝาก
+                        ชื่อหน่วยงานหรือจุดที่ฝาก
                       </label>
                       <input
                         type="text"
+                        list="wu-campus-places-admin"
                         value={caseForm.depositUnit}
                         onChange={(e) =>
                           setCaseForm((prev) => ({
@@ -1602,12 +1579,12 @@ export function AdminDashboardClient({
                             depositUnit: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white"
+                        className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] text-sm text-slate-900 dark:text-white"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        เลขอ้างอิง / ผู้รับฝาก
+                        เลขอ้างอิงหรือผู้รับฝาก
                       </label>
                       <input
                         type="text"
@@ -1618,14 +1595,14 @@ export function AdminDashboardClient({
                             deskReference: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white"
+                        className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] text-sm text-slate-900 dark:text-white"
                       />
                     </div>
                   </div>
                 ) : (
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      คำถามยืนยันความเป็นเจ้าของ (Verification Hint)
+                      คำถามยืนยันความเป็นเจ้าของ
                     </label>
                     <input
                       type="text"
@@ -1636,19 +1613,18 @@ export function AdminDashboardClient({
                           verificationHint: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white"
+                      className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] text-sm text-slate-900 dark:text-white"
                     />
                   </div>
                 )}
               </div>
             )}
 
-            {/* Section 3: Categories */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                 หมวดหมู่สิ่งของ ({caseForm.categories.length})
               </div>
-              <div className="max-h-36 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-wrap gap-1.5 bg-slate-50/50 dark:bg-slate-900/40">
+              <div className="max-h-36 overflow-y-auto rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] p-3 flex flex-wrap gap-1.5 bg-[#F8F7FB] dark:bg-[#0C0F1A]">
                 {CATEGORY_GROUPS.flatMap((g) => g.items).map((cat) => {
                   const active = caseForm.categories.includes(cat.id);
                   return (
@@ -1656,10 +1632,10 @@ export function AdminDashboardClient({
                       key={cat.id}
                       type="button"
                       onClick={() => toggleCaseCategory(cat.id)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium border cursor-pointer ${
                         active
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                          ? "bg-[#5B3FA0] text-white border-[#5B3FA0]"
+                          : "bg-white dark:bg-[#141827] border-[#D8D3E6] dark:border-[#323852] text-slate-600 dark:text-slate-300"
                       }`}
                     >
                       {cat.th}
@@ -1669,7 +1645,6 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Section 4: Tracking */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -1683,7 +1658,7 @@ export function AdminDashboardClient({
                       trackingService: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
                   {TRACKING_SERVICES.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -1705,19 +1680,18 @@ export function AdminDashboardClient({
                       trackingNote: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
             </div>
 
-            {/* Section 5: Images */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                   รูปภาพสิ่งของ ({caseForm.images.length}/5)
                 </span>
                 {caseForm.images.length < 5 && (
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer hover:border-blue-500">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-200 cursor-pointer hover:border-[#5B3FA0]">
                     <Upload className="w-3.5 h-3.5" />
                     {uploadingCaseImg ? "กำลังอัปโหลด..." : "เพิ่มรูปภาพ"}
                     <input
@@ -1734,7 +1708,7 @@ export function AdminDashboardClient({
                   {caseForm.images.map((url, idx) => (
                     <div
                       key={`${url}-${idx}`}
-                      className="relative w-24 h-20 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700"
+                      className="relative w-24 h-20 rounded-lg overflow-hidden border border-[#D8D3E6] dark:border-[#323852]"
                     >
                       <img src={url} alt="" className="w-full h-full object-cover" />
                       <button
@@ -1745,7 +1719,7 @@ export function AdminDashboardClient({
                             images: prev.images.filter((_, i) => i !== idx),
                           }))
                         }
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#C81E3A] text-white flex items-center justify-center cursor-pointer"
                         title="ลบรูป"
                       >
                         <X className="w-3 h-3" />
@@ -1756,7 +1730,6 @@ export function AdminDashboardClient({
               )}
             </div>
 
-            {/* Section 6: Contacts */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -1768,7 +1741,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, reporterName: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -1781,7 +1754,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, contactPhone: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -1794,7 +1767,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, contactLine: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -1807,7 +1780,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, contactEmail: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -1820,7 +1793,7 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, contactHours: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
@@ -1835,20 +1808,19 @@ export function AdminDashboardClient({
                       preferredContact: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
-                  <option value="phone">Phone</option>
+                  <option value="phone">โทรศัพท์</option>
                   <option value="line">LINE</option>
-                  <option value="email">Email</option>
+                  <option value="email">อีเมล</option>
                 </select>
               </div>
             </div>
 
-            {/* Section 7: Handover Note & Manage PIN */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  หมายเหตุการส่งมอบคืน (Handover Note)
+                  หมายเหตุการส่งมอบคืน
                 </label>
                 <input
                   type="text"
@@ -1856,14 +1828,14 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, handoverNote: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   {caseModalMode === "create"
-                    ? "รหัสปิดเคสผู้แจ้ง (Manage PIN — ไม่บังคับ)"
-                    : "ตั้ง / รีเซ็ตรหัสปิดเคสผู้แจ้ง (เว้นว่าง = คงเดิม)"}
+                    ? "รหัสปิดเคสผู้แจ้ง (ไม่บังคับ)"
+                    : "ตั้งรหัสปิดเคสใหม่ (เว้นว่างเพื่อใช้รหัสเดิม)"}
                 </label>
                 <input
                   type="text"
@@ -1872,11 +1844,11 @@ export function AdminDashboardClient({
                   onChange={(e) =>
                     setCaseForm((prev) => ({ ...prev, managePin: e.target.value }))
                   }
-                  placeholder="4–20 ตัวอักษร"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white disabled:opacity-50"
+                  placeholder="4-20 ตัวอักษร"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white disabled:opacity-50"
                 />
                 {caseModalMode === "edit" && editingItem?.hasManagePin && (
-                  <label className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-rose-600 dark:text-rose-400 cursor-pointer">
+                  <label className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-[#C81E3A] dark:text-rose-400 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={caseForm.clearManagePin}
@@ -1893,48 +1865,48 @@ export function AdminDashboardClient({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E2EE] dark:border-[#252A3D]">
               <button
                 type="button"
                 onClick={() => {
                   setCaseModalMode(null);
                   setEditingItem(null);
                 }}
-                className="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
                 disabled={savingCase}
-                className="px-6 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white cursor-pointer"
+                className="px-6 py-2 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] disabled:opacity-60 text-white cursor-pointer"
               >
                 {savingCase
                   ? "กำลังบันทึก..."
                   : caseModalMode === "create"
                     ? "สร้างเคส"
-                    : "บันทึกการแก้ไขทั้งหมด"}
+                    : "บันทึกการแก้ไข"}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* QUICK HANDOVER MODAL */}
+      {/* HANDOVER MODAL */}
       {handoverItem && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={(e) => void confirmHandover(e)}
-            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 บันทึกการส่งมอบคืนสำเร็จ
               </h3>
               <button
                 type="button"
                 onClick={() => setHandoverItem(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1944,14 +1916,14 @@ export function AdminDashboardClient({
             </p>
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                เลขอ้างอิง / ผู้รับเรื่อง
+                เลขอ้างอิงหรือผู้รับเรื่อง
               </label>
               <input
                 type="text"
                 value={deskRef}
                 onChange={(e) => setDeskRef(e.target.value)}
                 placeholder="เช่น CSPD-2026-001"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
             <div>
@@ -1963,21 +1935,21 @@ export function AdminDashboardClient({
                 value={handoverNote}
                 onChange={(e) => setHandoverNote(e.target.value)}
                 placeholder="เช่น เจ้าของแสดงบัตรและรับคืนเรียบร้อยแล้ว"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setHandoverItem(null)}
-                className="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
                 disabled={savingHandover}
-                className="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                className="px-5 py-2 rounded-lg text-sm font-semibold bg-[#0F766E] hover:bg-[#0D625C] text-white cursor-pointer"
               >
                 {savingHandover ? "กำลังบันทึก..." : "ยืนยันส่งคืนสำเร็จ"}
               </button>
@@ -1986,32 +1958,32 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* WIPE ALL CONFIRMATION MODAL */}
+      {/* WIPE ALL MODAL */}
       {wipeModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={(e) => void confirmWipeAll(e)}
-            className="w-full max-w-md rounded-2xl border border-rose-500/40 bg-white dark:bg-[#0f172a] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-[#C81E3A]/40 bg-white dark:bg-[#141827] p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+              <h3 className="text-base font-bold text-[#C81E3A] dark:text-rose-400 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" />
                 ล้างข้อมูลเคสทั้งหมด
               </h3>
               <button
                 type="button"
                 onClick={() => setWipeModalOpen(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              การดำเนินการนี้จะลบรายการเคสและประวัติการเปิดดูเบอร์ติดต่อทั้งหมดออกจากฐานข้อมูลอย่างถาวร (ไม่สามารถกู้คืนได้) — บัญชีแอดมินจะยังอยู่ครบ
+              ระบบจะลบรายการเคสทั้งหมดออกจากฐานข้อมูลอย่างถาวรและกู้คืนไม่ได้ บัญชีผู้ดูแลระบบจะยังอยู่ครบ
             </p>
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                พิมพ์ <code className="font-mono text-rose-600 dark:text-rose-400">DELETE</code> เพื่อยืนยัน
+                พิมพ์ <code className="font-mono text-[#C81E3A] dark:text-rose-400">DELETE</code> เพื่อยืนยัน
               </label>
               <input
                 type="text"
@@ -2019,21 +1991,21 @@ export function AdminDashboardClient({
                 value={wipeConfirmText}
                 onChange={(e) => setWipeConfirmText(e.target.value)}
                 placeholder="DELETE"
-                className="w-full px-3.5 py-2 rounded-xl border border-rose-400/60 bg-slate-50 dark:bg-slate-900 text-sm font-mono text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#C81E3A]/50 bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm font-mono text-slate-900 dark:text-white"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setWipeModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
                 disabled={wipingAll || wipeConfirmText.trim() !== "DELETE"}
-                className="px-5 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white cursor-pointer"
+                className="px-5 py-2 rounded-lg text-sm font-semibold bg-[#C81E3A] hover:bg-[#A61730] disabled:opacity-50 text-white cursor-pointer"
               >
                 {wipingAll ? "กำลังล้างข้อมูล..." : "ยืนยันล้างทั้งหมด"}
               </button>
@@ -2047,16 +2019,16 @@ export function AdminDashboardClient({
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={(e) => void saveUserEdit(e)}
-            className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-6 space-y-4 shadow-xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                แก้ไขบัญชี @{editingUser.username}
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                แก้ไขบัญชี {editingUser.username}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2070,48 +2042,48 @@ export function AdminDashboardClient({
                 required
                 value={editUserDisplay}
                 onChange={(e) => setEditUserDisplay(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                บทบาท
+                ระดับสิทธิ์
               </label>
               <select
                 value={editUserRole}
                 onChange={(e) =>
                   setEditUserRole(e.target.value === "admin" ? "admin" : "officer")
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               >
-                <option value="officer">Officer</option>
-                <option value="admin">Admin</option>
+                <option value="officer">เจ้าหน้าที่</option>
+                <option value="admin">ผู้ดูแลหลัก</option>
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                ตั้งรหัสผ่านใหม่ (เว้นว่าง = ไม่เปลี่ยน)
+                รหัสผ่านใหม่ (เว้นว่างเพื่อใช้รหัสเดิม)
               </label>
               <input
                 type="password"
                 value={editUserPassword}
                 onChange={(e) => setEditUserPassword(e.target.value)}
                 placeholder="อย่างน้อย 6 ตัวอักษร"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm text-slate-900 dark:text-white"
+                className="w-full px-3.5 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
               />
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm font-medium border border-[#D8D3E6] dark:border-[#323852] text-slate-700 dark:text-slate-300 cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="submit"
                 disabled={savingUserEdit}
-                className="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+                className="px-5 py-2 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white cursor-pointer"
               >
                 {savingUserEdit ? "กำลังบันทึก..." : "บันทึก"}
               </button>

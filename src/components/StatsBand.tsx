@@ -23,67 +23,60 @@ export function StatsBand({
       label: t.home.statTotal,
       value: stats.totalCases,
       icon: Archive,
-      accent: "text-blue-600 dark:text-blue-400",
-      ring: "border-blue-200/80 dark:border-blue-500/25 bg-blue-50/50 dark:bg-blue-950/20",
+      topBorder: "border-t-[#5B3FA0]",
     },
     {
       label: t.home.statReturned,
       value: stats.successfulReturns,
       icon: CheckCircle2,
-      accent: "text-emerald-600 dark:text-emerald-400",
-      ring: "border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/50 dark:bg-emerald-950/20",
+      topBorder: "border-t-[#0F766E]",
     },
     {
       label: t.home.statActive,
       value: stats.activeCases,
       icon: Clock,
-      accent: "text-amber-600 dark:text-amber-400",
-      ring: "border-amber-200/80 dark:border-amber-500/25 bg-amber-50/50 dark:bg-amber-950/20",
+      topBorder: "border-t-amber-500",
     },
     {
       label: t.home.statLost,
       value: stats.lostItems,
       icon: FileSearch,
-      accent: "text-rose-600 dark:text-rose-400",
-      ring: "border-rose-200/80 dark:border-rose-500/25 bg-rose-50/50 dark:bg-rose-950/20",
+      topBorder: "border-t-[#C81E3A]",
     },
     {
       label: t.home.statFound,
       value: stats.foundItems,
       icon: PackageCheck,
-      accent: "text-sky-600 dark:text-sky-400",
-      ring: "border-sky-200/80 dark:border-sky-500/25 bg-sky-50/50 dark:bg-sky-950/20",
+      topBorder: "border-t-[#223B99]",
     },
   ];
 
   return (
-    <section className="py-16 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-[#0b1224]/70">
+    <section className="py-12 border-t border-[#E5E2EE] dark:border-[#252A3D] bg-[#F8F7FB] dark:bg-[#0C0F1A]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {t.home.statsTitle}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             {t.home.statsSub}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
           {cards.map((c) => {
             const Icon = c.icon;
             return (
               <div
                 key={c.label}
-                className={`rounded-xl border p-5 flex flex-col justify-between ${c.ring}`}
+                className={`rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] border-t-2 ${c.topBorder} bg-white dark:bg-[#141827] p-4 sm:p-5 flex flex-col gap-3`}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <Icon className={`w-5 h-5 ${c.accent}`} />
-                </div>
+                <Icon className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <div>
-                  <div className={`text-3xl font-extrabold tabular-nums ${c.accent}`}>
+                  <div className="text-2xl sm:text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {c.value.toLocaleString()}
                   </div>
-                  <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1">
+                  <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mt-0.5">
                     {c.label}
                   </div>
                 </div>

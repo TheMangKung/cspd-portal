@@ -20,18 +20,18 @@ export default async function AboutPage({
 
   return (
     <div>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-        <div className="text-center">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
             {t.about.title}
           </h1>
-          <p className="mt-2.5 text-base text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
             {t.about.subtitle}
           </p>
         </div>
 
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold text-lg">
+        <section className="rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-6 space-y-2.5">
+          <div className="flex items-center gap-2 text-[#5B3FA0] dark:text-[#C4B5FD] font-bold text-base">
             <ShieldCheck className="w-5 h-5" />
             <h2>{t.about.missionTitle}</h2>
           </div>
@@ -40,21 +40,18 @@ export default async function AboutPage({
           </p>
         </section>
 
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {t.about.processTitle}
           </h2>
-          <div className="space-y-3">
+          <div className="divide-y divide-[#E5E2EE] dark:divide-[#252A3D] rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827]">
             {t.about.processSteps.map((st, i) => (
-              <div
-                key={st.title}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-5 flex items-start gap-4"
-              >
-                <div className="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+              <div key={st.title} className="p-5 flex items-start gap-3.5">
+                <span className="w-7 h-7 rounded-full bg-[#5B3FA0] text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {i + 1}
-                </div>
+                </span>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
                     {st.title}
                   </h3>
                   <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -66,8 +63,8 @@ export default async function AboutPage({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-emerald-300/70 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/20 p-6 sm:p-8 space-y-3">
-          <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 font-bold text-lg">
+        <section className="rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F3EFFB] dark:bg-[#1A1F33] p-6 space-y-2">
+          <div className="flex items-center gap-2 text-[#5B3FA0] dark:text-[#C4B5FD] font-bold text-base">
             <Lock className="w-5 h-5" />
             <h2>{t.about.privacyTitle}</h2>
           </div>
@@ -76,17 +73,17 @@ export default async function AboutPage({
           </p>
         </section>
 
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <div className="flex flex-wrap gap-3 pt-1">
           <Link
             href={`/lofo/${locale}/search`}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] text-slate-900 dark:text-white hover:border-[#5B3FA0]"
           >
             <Search className="w-4 h-4" />
-            {t.hero.searchCta}
+            {t.search.searchButton}
           </Link>
           <Link
             href={`/lofo/${locale}/report`}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white hover:border-blue-500"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white"
           >
             <PlusCircle className="w-4 h-4" />
             {t.hero.reportCta}

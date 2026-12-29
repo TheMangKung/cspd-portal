@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Clock,
   FileText,
   Mail,
   Moon,
@@ -35,33 +34,33 @@ export function PortalLandingClient() {
   const isTh = locale === "th";
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-slate-100 transition-colors">
       {/* Tier 1: Top Walailak Banner */}
       <div
-        className="w-full bg-white dark:bg-[#020617] transition-colors"
+        className="w-full bg-white dark:bg-[#0C0F1A] transition-colors"
         style={{ fontFamily: "var(--font-prompt), var(--font-thai), sans-serif" }}
       >
         <div className="max-w-[1280px] mx-auto px-3 py-[10px] flex items-center justify-center">
           <img
             src="/brand/wu-top-banner.png"
-            alt="Walailak University — World University Rankings 1201+ | 6th in Thailand"
+            alt="Walailak University"
             className="h-12 sm:h-16 md:h-[75px] w-auto max-w-full object-contain mx-auto dark:hidden"
           />
           <img
             src="/brand/wu-top-banner-dark.png"
-            alt="Walailak University — World University Rankings 1201+ | 6th in Thailand"
+            alt="Walailak University"
             className="h-12 sm:h-16 md:h-[75px] w-auto max-w-full object-contain mx-auto hidden dark:block"
           />
         </div>
       </div>
 
-      {/* Tier 2: Official dssd.wu.ac.th Contact Gradient Bar */}
+      {/* Tier 2: Official DSSD Contact Bar */}
       <div
-        className="relative w-full bg-white dark:bg-[#020617] overflow-hidden transition-colors"
+        className="relative w-full bg-white dark:bg-[#0C0F1A] overflow-hidden transition-colors"
         style={{ fontFamily: "var(--font-prompt), var(--font-thai), sans-serif" }}
       >
         <div
-          className="w-full min-h-[44px] flex items-center justify-center text-white opacity-[0.95]"
+          className="w-full min-h-[44px] flex items-center justify-center text-white opacity-[0.96]"
           style={{
             backgroundImage: "linear-gradient(119deg, #DF5CC7 0%, #223B99 36%)",
           }}
@@ -71,7 +70,7 @@ export function PortalLandingClient() {
               href={`tel:${SITE_CONFIG.supportPhone.replace(/[^0-9+]/g, "")}`}
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <PhoneCall className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <PhoneCall className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>{SITE_CONFIG.wuSupportLabel}</span>
             </a>
 
@@ -79,7 +78,7 @@ export function PortalLandingClient() {
               href={`mailto:${SITE_CONFIG.contactEmail}`}
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <Mail className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <Mail className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>{SITE_CONFIG.contactEmail}</span>
             </a>
 
@@ -89,7 +88,7 @@ export function PortalLandingClient() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <FacebookIcon className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <FacebookIcon className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>
                 {isTh ? SITE_CONFIG.facebookLabelTh : SITE_CONFIG.facebookLabelEn}
               </span>
@@ -99,28 +98,28 @@ export function PortalLandingClient() {
               href={`/lofo/${locale}/privacy`}
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
-              <FileText className="w-[19px] h-[19px] text-[#FFDF00] shrink-0" />
+              <FileText className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>PDPA</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Compact Utility Bar (TH | EN + Theme Toggle) */}
-      <div className="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#020617]/80 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-end gap-2">
+      {/* Utility Bar */}
+      <div className="border-b border-[#E5E2EE] dark:border-[#252A3D] bg-white/90 dark:bg-[#0C0F1A]/90 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-end gap-2">
           <div
             role="group"
             aria-label="Language switcher"
-            className="inline-flex items-center p-0.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-900"
+            className="inline-flex items-center p-0.5 rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F3F1F8] dark:bg-[#141827]"
           >
             <button
               type="button"
               onClick={() => setLocale("th")}
               className={`px-2.5 py-1 rounded-md text-xs tracking-wide transition-colors cursor-pointer ${
                 isTh
-                  ? "bg-white dark:bg-blue-600 text-slate-900 dark:text-white shadow-xs font-bold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                  ? "bg-[#5B3FA0] text-white font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
               }`}
             >
               TH
@@ -130,8 +129,8 @@ export function PortalLandingClient() {
               onClick={() => setLocale("en")}
               className={`px-2.5 py-1 rounded-md text-xs tracking-wide transition-colors cursor-pointer ${
                 !isTh
-                  ? "bg-white dark:bg-blue-600 text-slate-900 dark:text-white shadow-xs font-bold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                  ? "bg-[#5B3FA0] text-white font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
               }`}
             >
               EN
@@ -142,84 +141,62 @@ export function PortalLandingClient() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-blue-500/60 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-lg border border-[#E5E2EE] dark:border-[#252A3D] bg-[#F8F7FB] dark:bg-[#141827] text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-[#5B3FA0]/60 transition-colors cursor-pointer"
           >
             {theme === "dark" ? (
               <Sun className="w-4 h-4 text-amber-400" />
             ) : (
-              <Moon className="w-4 h-4 text-slate-700" />
+              <Moon className="w-4 h-4 text-[#5B3FA0]" />
             )}
           </button>
         </div>
       </div>
 
-      {/* Main Services Directory */}
-      <main className="flex-1 thai-lattice-bg">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+      {/* Main Content */}
+      <main className="flex-1 flex items-center">
+        <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div className="text-center mb-10">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
               {isTh
                 ? "ศูนย์ส่งเสริมและพัฒนานักศึกษา มหาวิทยาลัยวลัยลักษณ์"
                 : "Division of Student Support and Development"}
             </h1>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-400">
               {isTh
                 ? "บริการออนไลน์ที่เปิดให้บริการในขณะนี้"
-                : "Currently available online services"}
+                : "Online services currently available"}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            {/* Active Service: LOFO Hub */}
-            <Link
-              href={isTh ? "/lofo" : "/lofo/en"}
-              className="group rounded-2xl border border-blue-200 dark:border-blue-500/35 bg-white dark:bg-[#0f172a] p-6 sm:p-7 shadow-sm hover:border-blue-500 hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                    <Search className="w-6 h-6" />
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    {isTh ? "เปิดให้บริการแล้ว" : "Available Now"}
+          <Link
+            href={isTh ? "/lofo" : "/lofo/en"}
+            className="group block max-w-xl mx-auto rounded-xl border border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827] p-6 sm:p-7 hover:border-[#5B3FA0] dark:hover:border-[#A78BFA] transition-colors"
+          >
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-lg bg-[#5B3FA0]/10 dark:bg-[#A78BFA]/15 text-[#5B3FA0] dark:text-[#C4B5FD] flex items-center justify-center shrink-0">
+                <Search className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-[#5B3FA0] dark:group-hover:text-[#C4B5FD] transition-colors">
+                    {isTh ? "LOFO ของหายได้คืน" : "LOFO Lost & Found"}
+                  </h2>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0F766E]/10 text-[#0F766E] dark:bg-teal-500/15 dark:text-teal-300">
+                    {isTh ? "เปิดให้บริการ" : "Active"}
                   </span>
                 </div>
-
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {isTh ? "LOFO — ศูนย์แจ้งของหาย-เก็บได้" : "LOFO — Lost & Found Hub"}
-                </h2>
-
-                <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {isTh
-                    ? "แจ้งของหายและของเก็บได้ออนไลน์ — เก็บของไว้กับตัวไม่เปิดเผยจุดเก็บ หรือระบุหน่วยงานที่นำไปฝากไว้ พร้อมเบอร์ติดต่อกลับและรหัสเปิด/ปิดเคสด้วยตัวเอง"
-                    : "Report and search lost or found items online — keep found items privately with direct callback or log which unit holds them, with your own case passcode."}
+                    ? "ค้นหาและแจ้งของหายหรือของเก็บได้ภายในมหาวิทยาลัย ติดต่อกลับโดยตรงหรือระบุหน่วยงานที่นำไปฝากไว้"
+                    : "Search and report lost or found items across campus. Contact directly or note the office holding the item."}
                 </p>
+                <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#5B3FA0] dark:text-[#C4B5FD]">
+                  <span>{isTh ? "เข้าใช้งานระบบ" : "Open service"}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
               </div>
-
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-semibold text-blue-600 dark:text-blue-400">
-                <span>{isTh ? "เข้าสู่บริการ (/lofo)" : "Open Service (/lofo)"}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </div>
-            </Link>
-
-            {/* Coming Soon Placeholder */}
-            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-white/50 dark:bg-[#0b1224]/50 p-6 sm:p-7 flex flex-col items-center justify-center text-center min-h-[240px]">
-              <div className="w-12 h-12 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mb-4">
-                <Clock className="w-6 h-6" />
-              </div>
-              <h2 className="text-base font-bold text-slate-700 dark:text-slate-200">
-                {isTh
-                  ? "บริการอื่นๆ กำลังทยอยเปิดให้บริการ"
-                  : "More online services coming soon"}
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs">
-                {isTh
-                  ? "หน้านี้จะรวบรวมบริการออนไลน์เพิ่มเติมของศูนย์ส่งเสริมและพัฒนานักศึกษาในอนาคต"
-                  : "Additional digital services from the Division of Student Support and Development will appear here."}
-              </p>
             </div>
-          </div>
+          </Link>
         </div>
       </main>
 

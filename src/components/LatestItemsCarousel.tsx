@@ -28,7 +28,7 @@ export function LatestItemsCarousel({
           type="button"
           onClick={() => slide(-1)}
           aria-label="Scroll left"
-          className="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-blue-500 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-[#5B3FA0] transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -36,7 +36,7 @@ export function LatestItemsCarousel({
           type="button"
           onClick={() => slide(1)}
           aria-label="Scroll right"
-          className="w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-blue-500 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] text-slate-700 dark:text-slate-200 flex items-center justify-center hover:border-[#5B3FA0] transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

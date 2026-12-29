@@ -1,15 +1,5 @@
 import Link from "next/link";
-import {
-  Building2,
-  Camera,
-  CheckCircle2,
-  Hand,
-  KeyRound,
-  Lock,
-  PackageOpen,
-  PlusCircle,
-  Search,
-} from "lucide-react";
+import { PackageOpen, PlusCircle, Search } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getPlatformStats, queryItems, toPublicItem } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n";
@@ -23,201 +13,69 @@ export async function LofoHomeContent({ locale }: { locale: Locale }) {
     queryItems({ page: 1, limit: 8 }),
   ]);
   const latest = latestResult.items.map(toPublicItem);
-
-  const unitToneMap = {
-    blue: "border-blue-200 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-950/25 text-blue-700 dark:text-blue-300",
-    emerald:
-      "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-700 dark:text-emerald-300",
-    amber:
-      "border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/25 text-amber-700 dark:text-amber-300",
-    sky: "border-sky-200 dark:border-sky-500/30 bg-sky-50/70 dark:bg-sky-950/25 text-sky-700 dark:text-sky-300",
-  };
+  const headingText =
+    locale === "th"
+      ? `${SITE_CONFIG.brandShort} ${SITE_CONFIG.brandHighlightTh}`
+      : `${SITE_CONFIG.brandShort} ${SITE_CONFIG.brandHighlightEn}`;
 
   return (
     <div>
-      {/* HERO SECTION */}
-      <section className="thai-lattice-bg border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-slate-100/90 via-white to-slate-50 dark:from-[#040c1f] dark:via-[#020617] dark:to-[#020617]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-20">
-          <div className="text-center max-w-3xl mx-auto">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              {SITE_CONFIG.brandShort}{" "}
-              <span className="text-blue-600 dark:text-blue-400">
-                {locale === "th"
-                  ? SITE_CONFIG.brandHighlightTh
-                  : SITE_CONFIG.brandHighlightEn}
-              </span>
-            </h1>
+      {/* HERO: Utilitarian Quick Search & Primary Action */}
+      <section className="border-b border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {headingText}
+          </h1>
+          <p className="mt-3.5 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto">
+            {t.hero.subtitle}
+          </p>
 
-            <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-              {t.hero.subtitle}
-            </p>
-
-            {/* Primary Dual CTAs */}
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Link
-                href={`/lofo/${locale}/search`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-base font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/25 transition-colors"
-              >
-                <Search className="w-5 h-5" />
-                {t.hero.searchCta}
-              </Link>
-
-              <Link
-                href={`/lofo/${locale}/report`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-base font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <PlusCircle className="w-5 h-5" />
-                {t.hero.reportCta}
-              </Link>
+          <form
+            action={`/lofo/${locale}/search`}
+            method="GET"
+            className="mt-7 max-w-2xl mx-auto flex flex-col sm:flex-row gap-2.5"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                name="q"
+                placeholder={t.hero.quickSearchPlaceholder}
+                className="w-full pl-10 pr-4 py-3 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
+              />
             </div>
-          </div>
-
-          {/* 3 Colored Feature Highlight Cards */}
-          <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-950/20 p-6">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-4">
-                <Hand className="w-5 h-5" />
-              </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {t.hero.feature1Title}
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t.hero.feature1Desc}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/20 p-6">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">
-                <Building2 className="w-5 h-5" />
-              </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {t.hero.feature2Title}
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t.hero.feature2Desc}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/20 p-6">
-              <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center mb-4">
-                <KeyRound className="w-5 h-5" />
-              </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {t.hero.feature3Title}
-              </h2>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t.hero.feature3Desc}
-              </p>
-            </div>
-          </div>
+            <button
+              type="submit"
+              className="px-6 py-3 rounded-lg text-sm font-semibold border border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#1A1F33] text-slate-800 dark:text-slate-100 hover:border-[#5B3FA0] hover:text-[#5B3FA0] dark:hover:border-[#A78BFA] dark:hover:text-[#C4B5FD] transition-colors cursor-pointer shrink-0"
+            >
+              {t.hero.quickSearchBtn}
+            </button>
+            <Link
+              href={`/lofo/${locale}/report`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white transition-colors shrink-0"
+            >
+              <PlusCircle className="w-4 h-4" />
+              {t.hero.reportCta}
+            </Link>
+          </form>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="py-16 bg-white dark:bg-[#020617]">
+      {/* LATEST REPORTS */}
+      <section className="py-12 sm:py-14 bg-[#F8F7FB] dark:bg-[#0C0F1A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              {t.home.howItWorksTitle}
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              {t.home.howItWorksSub}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { num: "1", icon: Camera, title: t.home.step1Title, desc: t.home.step1Desc },
-              { num: "2", icon: Search, title: t.home.step2Title, desc: t.home.step2Desc },
-              { num: "3", icon: CheckCircle2, title: t.home.step3Title, desc: t.home.step3Desc },
-            ].map((s) => {
-              const Icon = s.icon;
-              return (
-                <div
-                  key={s.num}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0f172a] p-6 relative"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center">
-                      {s.num}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {s.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* PRINCIPLES */}
-      <section className="py-14 border-y border-slate-200/80 dark:border-slate-800/80 bg-slate-100/60 dark:bg-[#0b1224]/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              {t.home.unitsTitle}
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
-              {t.home.unitsSub}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {SITE_CONFIG.coordinationUnits.map((unit) => {
-              const Icon =
-                unit.abbr === "KEEP"
-                  ? Hand
-                  : unit.abbr === "PRIV"
-                    ? Lock
-                    : unit.abbr === "UNIT"
-                      ? Building2
-                      : KeyRound;
-              return (
-                <div
-                  key={unit.id}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] p-5 flex flex-col items-center text-center"
-                >
-                  <div
-                    className={`w-14 h-14 rounded-2xl border flex items-center justify-center font-extrabold text-sm mb-3.5 ${unitToneMap[unit.tone]}`}
-                  >
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {locale === "th" ? unit.nameTh : unit.nameEn}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                    {locale === "th" ? unit.roleTh : unit.roleEn}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* LATEST ITEMS CAROUSEL */}
-      <section className="py-16 bg-white dark:bg-[#020617]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                 {t.home.latestTitle}
               </h2>
-              <p className="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {t.home.latestSub}
               </p>
             </div>
             <Link
               href={`/lofo/${locale}/search`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-sm font-semibold text-[#5B3FA0] dark:text-[#C4B5FD] hover:underline"
             >
               {t.home.viewAll}
             </Link>
@@ -226,19 +84,17 @@ export async function LofoHomeContent({ locale }: { locale: Locale }) {
           {latest.length > 0 ? (
             <LatestItemsCarousel items={latest} locale={locale} />
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-[#0b1224]/60 px-6 py-14 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-blue-600/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center mx-auto mb-4">
-                <PackageOpen className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+            <div className="rounded-xl border border-dashed border-[#D8D3E6] dark:border-[#323852] bg-white dark:bg-[#141827] px-6 py-12 text-center">
+              <PackageOpen className="w-9 h-9 mx-auto text-slate-400 mb-3" />
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                 {t.home.latestEmptyTitle}
               </h3>
-              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                 {t.home.latestEmptySub}
               </p>
               <Link
                 href={`/lofo/${locale}/report`}
-                className="mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-600/20 transition-colors"
+                className="mt-5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#5B3FA0] hover:bg-[#4C328B] text-white transition-colors"
               >
                 <PlusCircle className="w-4 h-4" />
                 {t.home.latestEmptyCta}
@@ -248,7 +104,43 @@ export async function LofoHomeContent({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* LIVE PLATFORM STATISTICS BAND */}
+      {/* COMPACT 3-STEP SEQUENCE */}
+      <section className="py-12 border-t border-[#E5E2EE] dark:border-[#252A3D] bg-white dark:bg-[#141827]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-8">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+              {t.home.howItWorksTitle}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              {t.home.howItWorksSub}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {[
+              { num: "1", title: t.home.step1Title, desc: t.home.step1Desc },
+              { num: "2", title: t.home.step2Title, desc: t.home.step2Desc },
+              { num: "3", title: t.home.step3Title, desc: t.home.step3Desc },
+            ].map((step) => (
+              <div key={step.num} className="flex items-start gap-3.5">
+                <span className="w-7 h-7 rounded-full bg-[#5B3FA0] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {step.num}
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* STATISTICS */}
       <StatsBand stats={stats} locale={locale} />
     </div>
   );

@@ -10,9 +10,9 @@ export function normalizeLocale(value?: string): Locale {
 
 export interface Dictionary {
   nav: {
+    home: string;
     search: string;
     report: string;
-    contact: string;
     about: string;
     admin: string;
     toggleTheme: string;
@@ -21,14 +21,9 @@ export interface Dictionary {
   };
   hero: {
     subtitle: string;
-    searchCta: string;
+    quickSearchPlaceholder: string;
+    quickSearchBtn: string;
     reportCta: string;
-    feature1Title: string;
-    feature1Desc: string;
-    feature2Title: string;
-    feature2Desc: string;
-    feature3Title: string;
-    feature3Desc: string;
   };
   home: {
     howItWorksTitle: string;
@@ -39,8 +34,6 @@ export interface Dictionary {
     step2Desc: string;
     step3Title: string;
     step3Desc: string;
-    unitsTitle: string;
-    unitsSub: string;
     latestTitle: string;
     latestSub: string;
     viewAll: string;
@@ -88,37 +81,36 @@ export interface Dictionary {
     last7Days: string;
     last30Days: string;
     lastYear: string;
+    zoneFilter: string;
+    allZones: string;
     itemTypes: string;
     onlyTrackable: string;
-    searchButton: string;
     clearFilters: string;
+    searchButton: string;
     resultsCount: string;
     noResultsTitle: string;
     noResultsDesc: string;
     reportInstead: string;
+    pageInfo: string;
     prevPage: string;
     nextPage: string;
-    pageInfo: string;
-    zoneFilter: string;
-    allZones: string;
   };
   report: {
     title: string;
     subtitle: string;
     stepOf: string;
-    steps: [string, string, string, string, string, string];
+    steps: string[];
     step1Heading: string;
     step1Sub: string;
-    lostCardTitle: string;
-    lostCardDesc: string;
     foundCardTitle: string;
     foundCardDesc: string;
+    lostCardTitle: string;
+    lostCardDesc: string;
     custodyTitle: string;
     custodyKeeperTitle: string;
     custodyKeeperDesc: string;
     custodyDepositedTitle: string;
     custodyDepositedDesc: string;
-    step2Heading: string;
     keeperPrivacyNotice: string;
     depositUnitLabel: string;
     depositUnitPlaceholder: string;
@@ -131,7 +123,6 @@ export interface Dictionary {
     descPlaceholderLost: string;
     descPlaceholderFound: string;
     zoneLabel: string;
-    zonePlaceholder: string;
     locationLabelLost: string;
     locationLabelFoundOptional: string;
     locationPlaceholderLost: string;
@@ -139,9 +130,10 @@ export interface Dictionary {
     dateLostLabel: string;
     dateFoundLabel: string;
     todayBtn: string;
-    clearBtn: string;
-    step3Heading: string;
-    step3Sub: string;
+    step2Heading: string;
+    step2Sub: string;
+    privacyWarningTitle: string;
+    privacyWarningItems: string[];
     uploadDropTitle: string;
     uploadDropSub: string;
     uploading: string;
@@ -150,16 +142,15 @@ export interface Dictionary {
     openBlurTool: string;
     blurModalTitle: string;
     blurModalHint: string;
-    blurReset: string;
     blurSave: string;
-    blurCancel: string;
-    privacyWarningTitle: string;
-    privacyWarningItems: string[];
-    deskDocWarning: string;
-    step4Heading: string;
-    step4Sub: string;
-    step5Heading: string;
-    step5Sub: string;
+    blurUndo: string;
+    blurClear: string;
+    cancel: string;
+    categoriesHeading: string;
+    categoriesSub: string;
+    step3Heading: string;
+    step3Sub: string;
+    privacyShieldNote: string;
     reporterNameLabel: string;
     reporterNamePlaceholder: string;
     phoneLabel: string;
@@ -171,17 +162,23 @@ export interface Dictionary {
     verificationHintPlaceholder: string;
     preferredLabel: string;
     contactRequiredNote: string;
-    privacyShieldNote: string;
-    step6Heading: string;
-    step6Sub: string;
     trackingLabel: string;
     trackingNoteLabel: string;
     trackingNotePlaceholder: string;
+    step4Heading: string;
+    step4Sub: string;
     managePinTitle: string;
     managePinLabel: string;
     managePinPlaceholder: string;
     managePinHelp: string;
     reviewTitle: string;
+    reviewType: string;
+    reviewCustody: string;
+    reviewDate: string;
+    reviewPhotos: string;
+    reviewCategories: string;
+    reviewTracker: string;
+    photosCountUnit: string;
     backBtn: string;
     nextBtn: string;
     publishBtn: string;
@@ -195,35 +192,33 @@ export interface Dictionary {
   };
   item: {
     backToSearch: string;
-    postedOn: string;
     share: string;
     copied: string;
+    createdBanner: string;
     description: string;
-    details: string;
-    zone: string;
-    location: string;
-    eventDateLost: string;
-    eventDateFound: string;
-    categories: string;
-    trackingSection: string;
-    trackingService: string;
-    keeperStatusTitle: string;
-    keeperStatusDesc: string;
-    depositedStatusTitle: string;
-    depositedStatusDesc: string;
-    depositUnitLabel: string;
-    deskRef: string;
+    detailsTitle: string;
+    zoneLabel: string;
+    locationLabel: string;
+    locationFoundLabel: string;
+    dateLabel: string;
+    dateFoundLabel: string;
+    custodyTitle: string;
+    keptPrivateBanner: string;
+    depositedUnitLabel: string;
+    deskRefLabel: string;
     verificationHintTitle: string;
-    returnedBannerTitle: string;
-    returnedBannerDesc: string;
-    contactTitle: string;
+    categoriesLabel: string;
+    trackingLabel: string;
+    handoverNote: string;
+    contactSectionTitle: string;
     contactProtectedDesc: string;
-    returnedContactHidden: string;
+    contactChannelsHint: string;
     revealBtn: string;
+    returnedContactHidden: string;
     verifyModalTitle: string;
+    verifyModalDesc: string;
     verifySubmit: string;
     verifyWrong: string;
-    revealedTitle: string;
     reporter: string;
     phone: string;
     lineId: string;
@@ -243,20 +238,6 @@ export interface Dictionary {
     safetyTips: string[];
     clickToZoom: string;
   };
-  contact: {
-    title: string;
-    subtitle: string;
-    emergencyTitle: string;
-    callNow: string;
-    messagingTitle: string;
-    openChannel: string;
-    desksTitle: string;
-    desksSub: string;
-    searchDeskPlaceholder: string;
-    open24h: string;
-    primaryDesk: string;
-    viewMap: string;
-  };
   about: {
     title: string;
     subtitle: string;
@@ -267,72 +248,52 @@ export interface Dictionary {
     privacyTitle: string;
     privacyBody: string;
   };
-  footer: {
-    blurb: string;
-    quickLinks: string;
-    infoLinks: string;
-    legalLinks: string;
-    privacy: string;
-    terms: string;
-    officerLogin: string;
-    copyright: string;
-  };
 }
 
 export const DICTIONARIES: Record<Locale, Dictionary> = {
   th: {
     nav: {
+      home: "หน้าหลัก",
       search: "ค้นหาสิ่งของ",
       report: "แจ้งของหาย / เก็บได้",
-      contact: "จุดนัดรับ / ฉุกเฉิน",
       about: "เกี่ยวกับระบบ",
-      admin: "เจ้าหน้าที่",
+      admin: "ผู้ดูแลระบบ",
       toggleTheme: "สลับโหมดสี",
       switchLang: "ภาษา",
       menu: "เมนู",
     },
     hero: {
       subtitle:
-        "เจอของหาย — เก็บไว้กับตัวและวางเบอร์ติดต่อกลับ (ไม่แสดงจุดเก็บของบนเว็บ) หรือฝากไว้ที่หน่วยงานแล้วระบุชื่อชัดเจน · ทำของหาย — โพสต์ลักษณะของพร้อมรูปและเบอร์ติดต่อกลับเพื่อให้ผู้พบโทรหาคุณได้โดยตรง",
-      searchCta: "ค้นหาของหาย / เก็บได้",
-      reportCta: "แจ้งของหายหรือเก็บได้",
-      feature1Title: "เก็บไว้กับตัว ไม่กองรวม",
-      feature1Desc:
-        "ไม่เปิดเผยจุดเก็บของบนเว็บไซต์ ให้เจ้าของติดต่อกลับมายืนยันตัวตนและนัดรับคืนอย่างปลอดภัย",
-      feature2Title: "หรือฝากหน่วยงานแล้วระบุชื่อ",
-      feature2Desc:
-        "หากไม่สะดวกถือไว้กับตัว เลือกโหมดฝากหน่วยงานและเขียนระบุได้ชัดเจนว่านำไปฝากไว้ที่ใด",
-      feature3Title: "ตั้งรหัสเปิด/ปิดเคสเองได้",
-      feature3Desc:
-        "ปิดเคสและซ่อนเบอร์ติดต่อกลับทันทีเมื่อคืนสำเร็จ หรือเปิดเคสอีกครั้งได้เอง แอดมินช่วยดูแลได้ตลอด",
+        "แจ้งของหายหรือของเก็บได้ภายในมหาวิทยาลัยวลัยลักษณ์ ติดต่อกลับเจ้าของโดยตรงโดยไม่เปิดเผยจุดเก็บของบนเว็บ",
+      quickSearchPlaceholder: "ค้นหาสิ่งของ เช่น กระเป๋าสตางค์, หูฟัง, บัตรนักศึกษา...",
+      quickSearchBtn: "ค้นหา",
+      reportCta: "แจ้งของหาย / เก็บได้",
     },
     home: {
       howItWorksTitle: "ขั้นตอนการใช้งาน",
-      howItWorksSub: "คล่องตัว ปลอดภัย ไม่ต้องขนของไปกองรวมที่จุดเดียว",
-      step1Title: "โพสต์รูปและลักษณะของ",
+      howItWorksSub: "สั้น กระชับ และรักษาความเป็นส่วนตัวของทั้งผู้แจ้งและผู้เก็บได้",
+      step1Title: "ลงประกาศพร้อมรูปภาพ",
       step1Desc:
-        "ทำของหาย: โพสต์ลักษณะพร้อมเบอร์ติดต่อกลับ · เก็บของได้: เลือกเก็บไว้กับตัว (ไม่ระบุจุดเก็บ) หรือเขียนระบุหน่วยงานที่นำไปฝาก",
-      step2Title: "ค้นหาและยืนยันดูเบอร์ติดต่อ",
+        "ระบุลักษณะและโซนที่พบหรือทำหาย เลือกได้ว่าจะเก็บไว้กับตัวหรือแจ้งชื่อหน่วยงานที่นำไปฝาก",
+      step2Title: "ค้นหาและกดดูเบอร์ติดต่อ",
       step2Desc:
-        "กรองตามหมวดหมู่ โซน วันที่ หรืออุปกรณ์ติดตาม เมื่อเจอรายการที่ตรงกัน กดยืนยันสั้นๆ เพื่อเปิดดูเบอร์ติดต่อกลับ",
-      step3Title: "ยืนยันตัวตน นัดรับ และปิดเคส",
+        "กรองตามโซน หมวดหมู่ หรือวันที่ เมื่อเจอรายการที่ตรงกัน กดยืนยันสั้นๆ เพื่อเปิดดูช่องทางติดต่อกลับ",
+      step3Title: "นัดรับคืนและปิดเคส",
       step3Desc:
-        "นัดรับในพื้นที่สาธารณะที่มีคนพลุกพล่านหรือไปรับที่หน่วยงานที่ฝากไว้ เมื่อสำเร็จใช้รหัสที่ตั้งไว้ปิดเคสและซ่อนเบอร์ทันที",
-      unitsTitle: "หลักการดูแลของอย่างปลอดภัย",
-      unitsSub: "ออกแบบให้ยืดหยุ่นทั้งคนเก็บได้และเจ้าของ เพื่อการส่งคืนที่เร็วและเป็นส่วนตัว",
+        "ตรวจสอบความเป็นเจ้าของก่อนส่งมอบในจุดสาธารณะ แล้วใช้รหัสที่ตั้งไว้ปิดเคสเพื่อซ่อนเบอร์โทรทันที",
       latestTitle: "รายการแจ้งล่าสุด",
-      latestSub: "อัปเดตสดจากฐานข้อมูล — เช็กทั้งรายการเก็บไว้กับผู้พบ รายการฝากหน่วยงาน และรายการของหาย",
+      latestSub: "อัปเดตสดจากฐานข้อมูลนักศึกษาและบุคลากร",
       viewAll: "ดูทั้งหมด",
       viewDetails: "ดูรายละเอียด",
-      statsTitle: "สถิติการให้บริการ",
-      statsSub: "ตัวเลขจริงจากระบบฐานข้อมูลศูนย์ประสานงานของหาย-เก็บได้",
+      statsTitle: "สถิติระบบ",
+      statsSub: "ตัวเลขจริงจากฐานข้อมูลปัจจุบัน",
       statTotal: "เคสทั้งหมด",
       statReturned: "ส่งคืนสำเร็จ",
       statActive: "กำลังดำเนินการ",
       statLost: "แจ้งของหาย",
       statFound: "แจ้งเก็บได้",
-      latestEmptyTitle: "ยังไม่มีรายการแจ้งของหายหรือเก็บได้ในขณะนี้",
-      latestEmptySub: "หากคุณทำของหายหรือเก็บของได้ สามารถเริ่มลงประกาศรายการแรกได้ทันที",
+      latestEmptyTitle: "ยังไม่มีรายการแจ้งของหายหรือเก็บได้",
+      latestEmptySub: "หากทำของหายหรือเก็บของได้ สามารถเริ่มลงประกาศรายการแรกได้ทันที",
       latestEmptyCta: "แจ้งของหาย / เก็บได้",
     },
     badges: {
@@ -345,267 +306,229 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       deskReported: "ฝากไว้ที่หน่วยงานแล้ว",
       keptWithFinder: "เก็บไว้กับผู้พบ",
       depositedAtUnit: "ฝากไว้ที่หน่วยงาน",
-      contactProtected: "ซ่อนเบอร์ติดต่อ — กดยืนยันเพื่อดู",
-      contactHiddenReturned: "ปิดการแสดงเบอร์แล้ว (คืนสำเร็จ)",
+      contactProtected: "ซ่อนเบอร์ติดต่อ กดยืนยันเพื่อดู",
+      contactHiddenReturned: "ปิดการแสดงเบอร์แล้ว",
     },
     search: {
       title: "ค้นหาของหาย / เก็บได้",
-      subtitle: "กรองตามคำสำคัญ สถานะ โซนบริเวณ ช่วงวันที่ หมวดหมู่ และอุปกรณ์ติดตาม",
+      subtitle: "กรองตามคำสำคัญ สถานะ โซน ช่วงวันที่ หมวดหมู่ และตัวติดตาม",
       keywordPlaceholder: "ค้นหาชื่อสิ่งของ ยี่ห้อ สี หรือลักษณะเด่น...",
-      locationPlaceholder: "ระบุบริเวณคร่าวๆ หรือชื่อหน่วยงานที่ฝาก...",
+      locationPlaceholder: "ชื่ออาคารหรือสถานที่ใน มวล.",
       statusLabel: "สถานะรายการ",
       statusAll: "ทั้งหมด",
-      statusLost: "ของหาย (Lost)",
-      statusFound: "เก็บได้ (Found)",
-      statusReturned: "ส่งคืนแล้ว (Returned)",
-      advancedToggle: "ตัวกรองขั้นสูง",
-      hideAdvanced: "ซ่อนตัวกรองขั้นสูง",
-      dateRange: "ช่วงวันที่เกิดเหตุ",
+      statusLost: "ของหาย",
+      statusFound: "เก็บได้",
+      statusReturned: "ส่งคืนแล้ว",
+      advancedToggle: "ตัวกรองเพิ่มเติม",
+      hideAdvanced: "ซ่อนตัวกรอง",
+      dateRange: "ช่วงวันที่",
       fromDate: "ตั้งแต่วันที่",
       toDate: "ถึงวันที่",
       today: "วันนี้",
       last7Days: "7 วันล่าสุด",
       last30Days: "30 วันล่าสุด",
       lastYear: "1 ปีล่าสุด",
-      itemTypes: "หมวดหมู่สิ่งของ (เลือกได้หลายรายการ)",
-      onlyTrackable: "แสดงเฉพาะรายการที่มีอุปกรณ์ติดตาม (AirTag / Find My / Tile)",
-      searchButton: "ค้นหารายการ",
+      zoneFilter: "โซนในมหาวิทยาลัย",
+      allZones: "ทุกโซนใน มวล.",
+      itemTypes: "หมวดหมู่สิ่งของ",
+      onlyTrackable: "เฉพาะรายการที่มีอุปกรณ์ติดตาม",
       clearFilters: "ล้างตัวกรอง",
-      resultsCount: "พบรายการทั้งหมด",
+      searchButton: "ค้นหา",
+      resultsCount: "พบรายการ",
       noResultsTitle: "ไม่พบรายการที่ตรงกับเงื่อนไข",
-      noResultsDesc: "ลองปรับคำค้นหา ล้างตัวกรองบางส่วน หรือลงประกาศเพื่อให้คนอื่นติดต่อกลับได้",
-      reportInstead: "แจ้งของหายหรือเก็บได้ทันที",
+      noResultsDesc: "ลองเปลี่ยนคำค้นหาหรือขยายช่วงวันที่ หากยังไม่เจอสามารถลงประกาศแจ้งของหายไว้ได้",
+      reportInstead: "แจ้งของหาย / เก็บได้",
+      pageInfo: "หน้า",
       prevPage: "ก่อนหน้า",
       nextPage: "ถัดไป",
-      pageInfo: "หน้า",
-      zoneFilter: "โซน / อาคาร",
-      allZones: "ทุกโซน / ทุกอาคาร",
     },
     report: {
-      title: "แจ้งของหาย / แจ้งเก็บได้",
-      subtitle: "กรอกข้อมูลทีละขั้นตอน — เก็บไว้กับตัวไม่ระบุจุดเก็บ หรือระบุหน่วยงานที่นำไปฝากไว้",
+      title: "แจ้งของหาย / ของเก็บได้",
+      subtitle: "กรอกข้อมูล 4 ขั้นตอน ใช้เวลาไม่ถึง 2 นาที",
       stepOf: "ขั้นตอนที่",
-      steps: [
-        "ประเภทและวิธีเก็บ",
-        "รายละเอียดสิ่งของ",
-        "รูปภาพและเบลอข้อมูล",
-        "หมวดหมู่สิ่งของ",
-        "เบอร์ติดต่อกลับ",
-        "รหัสปิดเคสและตรวจสอบ",
-      ],
-      step1Heading: "คุณต้องการแจ้งเรื่องใด?",
-      step1Sub: "เลือกประเภทให้ตรงกับสถานการณ์ ระบบจะปรับช่องกรอกให้เหมาะสมอัตโนมัติ",
-      lostCardTitle: "แจ้งทำของหาย (Lost)",
-      lostCardDesc: "โพสต์ลักษณะของและรูป พร้อมเบอร์ติดต่อกลับเพื่อให้ผู้เก็บได้โทรหาคุณ",
-      foundCardTitle: "แจ้งเก็บของได้ (Found)",
-      foundCardDesc: "เก็บไว้กับตัวแล้วรอเจ้าของติดต่อกลับ หรือระบุหน่วยงานที่คุณนำไปฝากไว้",
-      custodyTitle: "ตอนนี้สิ่งของอยู่ที่ไหน? (เลือก 1 แบบ)",
-      custodyKeeperTitle: "เก็บไว้กับตัวฉันเอง (ไม่เปิดเผยจุดเก็บ)",
-      custodyKeeperDesc:
-        "ไม่ต้องนำไปกองรวมที่ใด และระบบจะไม่ถามหรือแสดงสถานที่เก็บของบนเว็บ — วางเบอร์ติดต่อกลับให้เจ้าของมายืนยันรับคืน",
-      custodyDepositedTitle: "นำไปฝากไว้ที่หน่วยงานแล้ว",
-      custodyDepositedDesc:
-        "เขียนระบุชัดเจนว่านำไปฝากไว้ที่หน่วยงานหรือจุดไหน (เช่น ป้อม รปภ., ห้องประชาสัมพันธ์) เพื่อให้เจ้าของไปรับได้ถูกที่",
-      step2Heading: "รายละเอียดสิ่งของ",
+      steps: ["ข้อมูลสิ่งของ", "รูปภาพและหมวดหมู่", "ช่องทางติดต่อ", "ตั้งรหัสและยืนยัน"],
+      step1Heading: "ข้อมูลสิ่งของและลักษณะการดูแล",
+      step1Sub: "เลือกประเภทประกาศและระบุรายละเอียดหลักของสิ่งของ",
+      foundCardTitle: "เก็บของได้",
+      foundCardDesc: "เลือกเก็บไว้กับตัว (ไม่เผยจุดเก็บ) หรือแจ้งชื่อหน่วยงานที่นำไปฝาก",
+      lostCardTitle: "ทำของหาย",
+      lostCardDesc: "ลงรายละเอียดและรูปภาพเพื่อให้ผู้ที่เก็บได้ติดต่อกลับโดยตรง",
+      custodyTitle: "ตอนนี้สิ่งของอยู่ที่ไหน",
+      custodyKeeperTitle: "เก็บไว้กับตัว",
+      custodyKeeperDesc: "ระบบจะไม่ถามและไม่แสดงสถานที่เก็บ รอเจ้าของโทรกลับมายืนยันตัวตนก่อนนัดรับ",
+      custodyDepositedTitle: "ฝากไว้ที่หน่วยงานแล้ว",
+      custodyDepositedDesc: "ไม่สะดวกถือไว้กับตัว ระบุชื่อหน่วยงานหรือจุดรับฝากเพื่อให้เจ้าของไปรับได้ถูกที่",
       keeperPrivacyNotice:
-        "ความเป็นส่วนตัว: คุณเลือก 'เก็บไว้กับตัว' — ระบบจะไม่ถามและไม่แสดงสถานที่เก็บของบนเว็บ แนะนำให้เก็บรายละเอียดลับไว้ 1–2 จุดเพื่อถามยืนยันเจ้าของตัวจริงตอนติดต่อกลับ",
-      depositUnitLabel: "นำไปฝากไว้ที่หน่วยงาน / จุดไหน",
-      depositUnitPlaceholder:
-        "เช่น ป้อม รปภ. ประตูหน้า, ห้องประชาสัมพันธ์อาคารหลัก ชั้น 1, ห้องธุรการคณะฯ",
-      deskRefOptionalLabel: "ชื่อผู้รับฝาก / เลขอ้างอิง / เวลาทำการ (ไม่บังคับ)",
-      deskRefOptionalPlaceholder: "เช่น ฝากกับ รปภ. เวรบ่าย เปิด 08:30–17:30 น.",
-      titleLabel: "ชื่อสิ่งของ",
+        "เพื่อความปลอดภัย ระบบไม่เก็บและไม่แสดงสถานที่เก็บของบนเว็บ เมื่อเจ้าของกดยืนยันดูเบอร์และโทรกลับ ให้สอบถามตำหนิเฉพาะตัวก่อนนัดรับในที่สาธารณะ",
+      depositUnitLabel: "ชื่อหน่วยงานหรือจุดที่นำไปฝาก",
+      depositUnitPlaceholder: "เช่น ประชาสัมพันธ์ อาคารไทยบุรี, สำนักงานหอพักลักษณานิเวศ, ป้อม รปภ.",
+      deskRefOptionalLabel: "ชื่อผู้รับฝากหรือเลขอ้างอิง (ถ้ามี)",
+      deskRefOptionalPlaceholder: "เช่น ฝากไว้กับเจ้าหน้าที่เวรบ่าย หรือเวลาทำการ",
+      titleLabel: "ชื่อรายการ",
       titlePlaceholderLost: "เช่น กระเป๋าสตางค์หนังสีน้ำตาล, AirPods Pro เคสสีเขียว",
-      titlePlaceholderFound: "เช่น พบบัตรประจำตัวสายคล้องสีน้ำเงิน, พบโน้ตบุ๊กในซองสีเทา",
-      descLabel: "รายละเอียดและลักษณะเด่น",
-      descPlaceholderLost:
-        "ระบุสี ยี่ห้อ รอยตำหนิ สติกเกอร์ หรือสิ่งของด้านในเพื่อให้ผู้เก็บได้มั่นใจว่าเป็นของชิ้นเดียวกัน",
-      descPlaceholderFound:
-        "อธิบายลักษณะทั่วไป (หลีกเลี่ยงการเปิดเผยรายละเอียดลับทั้งหมดหรือเลขบัตร เพื่อให้เจ้าของตัวจริงใช้ยืนยันตอนติดต่อกลับ)",
-      zoneLabel: "โซน / บริเวณที่เกี่ยวข้อง (คร่าวๆ)",
-      zonePlaceholder: "เลือกโซนหรืออาคาร",
-      locationLabelLost: "จุดที่คาดว่าทำหาย",
-      locationLabelFoundOptional: "บริเวณที่เจอคร่าวๆ (ไม่บังคับ — ไม่ใช่จุดที่เก็บของ)",
-      locationPlaceholderLost: "เช่น โต๊ะอ่านหนังสือชั้น 3, หน้าลิฟต์ชั้น 2",
-      locationPlaceholderFound: "เว้นว่างได้หากไม่ต้องการระบุจุดเป๊ะๆ",
+      titlePlaceholderFound: "เช่น ซองใส่โน้ตบุ๊กสีเทา, บัตรนักศึกษาสายคล้องสีม่วง",
+      descLabel: "รายละเอียดลักษณะสิ่งของ",
+      descPlaceholderLost: "ระบุสี ยี่ห้อ ตำหนิเด่น หรือช่วงเวลาที่ทำหาย",
+      descPlaceholderFound: "อธิบายลักษณะคร่าวๆ และเงื่อนไขการยืนยันเจ้าของ (ไม่ต้องระบุจุดเก็บ)",
+      zoneLabel: "โซนในมหาวิทยาลัยวลัยลักษณ์",
+      locationLabelLost: "อาคารหรือจุดที่คาดว่าทำหาย",
+      locationLabelFoundOptional: "บริเวณที่พบโดยคร่าว (ไม่บังคับ)",
+      locationPlaceholderLost: "เช่น ศูนย์อาหารช่อประดู่, อาคารเรียนรวม 5 ชั้น 2, หอ 13",
+      locationPlaceholderFound: "เช่น ศูนย์บรรณสารฯ ชั้น 2, Bus Station",
       dateLostLabel: "วันที่ทำหาย",
-      dateFoundLabel: "วันที่เก็บได้",
+      dateFoundLabel: "วันที่พบ",
       todayBtn: "วันนี้",
-      clearBtn: "ล้าง",
-      step3Heading: "อัปโหลดรูปภาพสิ่งของ (บังคับทั้งสองฝ่าย)",
-      step3Sub: "อัปโหลดอย่างน้อย 1 รูป สูงสุด 5 รูป (JPEG, PNG, WebP, GIF ไม่เกิน 10MB ต่อรูป)",
-      uploadDropTitle: "คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวางที่นี่",
-      uploadDropSub: "รองรับ JPG, PNG, WebP, GIF สูงสุด 5 รูป",
-      uploading: "กำลังอัปโหลดรูปภาพ...",
-      blurToolTitle: "เครื่องมือเบลอข้อมูลส่วนตัวในตัว",
-      blurToolDesc:
-        "หากรูปมีเลขบัตร ชื่อ-นามสกุล เบอร์โทร หรือป้ายทะเบียน กดปุ่มเบลอเพื่อลากคลุมปิดข้อมูลก่อนบันทึกได้ทันที",
-      openBlurTool: "เบลอข้อมูลในรูปนี้",
-      blurModalTitle: "ลากเมาส์หรือนิ้วเพื่อเบลอจุดที่มีข้อมูลส่วนตัว",
-      blurModalHint:
-        "ลากกรอบสี่เหลี่ยมทับเลขบัตร รหัสประจำตัว ชื่อ หรือลายเซ็น แล้วกดบันทึกรูปที่เบลอแล้ว",
-      blurReset: "ล้างรอยเบลอ",
-      blurSave: "บันทึกรูปที่เบลอแล้ว",
-      blurCancel: "ยกเลิก",
-      privacyWarningTitle: "คำแนะนำด้านความเป็นส่วนตัวก่อนอัปโหลดรูป",
+      step2Heading: "รูปภาพสิ่งของและหมวดหมู่",
+      step2Sub: "อัปโหลดอย่างน้อย 1 รูป และเลือกอย่างน้อย 1 หมวดหมู่",
+      privacyWarningTitle: "ข้อควรระวังก่อนอัปโหลดรูป",
       privacyWarningItems: [
-        "เบลอหรือปิดเลขบัตรประจำตัวประชาชน เลขพาสปอร์ต และเลขบัตรนักศึกษา/พนักงาน",
-        "เบลอเลขบัตรเครดิต วันเดือนปีเกิด ที่อยู่ และลายเซ็น",
-        "ควรเบลอหรือหลีกเลี่ยงการถ่ายให้เห็นจุดสังเกตลับทั้งหมด เพื่อให้เจ้าของใช้ยืนยันตัวตนตอนรับคืน",
+        "เบลอเลขบัตรประชาชน เลขบัตรนักศึกษา เลขพาสปอร์ต วันเกิด และลายเซ็นให้เรียบร้อย",
+        "สำหรับของมีค่า แนะนำถ่ายเฉพาะลักษณะภายนอกและเก็บตำหนิลับไว้ถามเจ้าของ",
       ],
-      deskDocWarning:
-        "ห้ามอัปโหลดภาพใบบันทึกประจำวันของตำรวจหรือเอกสารราชการในช่องรูปสิ่งของ",
-      step4Heading: "เลือกหมวดหมู่สิ่งของ",
-      step4Sub: "เลือกอย่างน้อย 1 หมวดหมู่ย่อยเพื่อให้ค้นหาได้แม่นยำ",
-      step5Heading: "เบอร์ติดต่อกลับและเวลาที่สะดวก",
-      step5Sub:
-        "ข้อมูลติดต่อถูกป้องกันจากบอท (ต้องกดยืนยันสั้นๆ ก่อนเปิดดู) และจะถูกซ่อนทันทีเมื่อปิดเคสเป็น 'คืนเจ้าของแล้ว'",
-      reporterNameLabel: "ชื่อผู้แจ้ง / ชื่อที่ให้เรียก",
-      reporterNamePlaceholder: "เช่น คุณนัท / พี่ต้น / ป้อม รปภ. ประตู 1",
-      phoneLabel: "เบอร์โทรศัพท์ติดต่อกลับ",
+      uploadDropTitle: "คลิกหรือลากรูปภาพมาวางที่นี่",
+      uploadDropSub: "รองรับ JPG, PNG, WebP สูงสุด 5 รูป (รูปละไม่เกิน 5 MB)",
+      uploading: "กำลังอัปโหลด...",
+      blurToolTitle: "เครื่องมือเบลอข้อมูลในตัว",
+      blurToolDesc: "หลังอัปโหลด สามารถกดปุ่มเบลอบนรูปเพื่อปาดปิดข้อความหรือเลขสำคัญก่อนเผยแพร่ได้",
+      openBlurTool: "เบลอข้อมูล",
+      blurModalTitle: "ลากนิ้วหรือเมาส์เพื่อเบลอส่วนที่ต้องการปิดบัง",
+      blurModalHint: "แนะนำปิดเลขบัตร ชื่อเต็ม และบาร์โค้ดก่อนกดบันทึก",
+      blurSave: "บันทึกภาพที่เบลอแล้ว",
+      blurUndo: "ย้อนกลับ",
+      blurClear: "ล้างทั้งหมด",
+      cancel: "ยกเลิก",
+      categoriesHeading: "หมวดหมู่สิ่งของ",
+      categoriesSub: "เลือกได้มากกว่า 1 หมวดหมู่เพื่อให้ค้นหาเจอง่ายขึ้น",
+      step3Heading: "ช่องทางติดต่อกลับและตัวติดตาม",
+      step3Sub: "กรอกอย่างน้อย 1 ช่องทาง เบอร์และข้อมูลติดต่อจะถูกซ่อนจากการค้นหาสาธารณะ",
+      privacyShieldNote:
+        "ผู้เข้าชมต้องผ่านการตรวจสอบป้องกันบอทก่อนเปิดดูข้อมูลติดต่อ และระบบจะซ่อนเบอร์อัตโนมัติทันทีเมื่อปิดเคส",
+      reporterNameLabel: "ชื่อหรือชื่อเล่นผู้แจ้ง",
+      reporterNamePlaceholder: "เช่น นนท์, พี่เมย์, นักศึกษาชั้นปีที่ 2",
+      phoneLabel: "เบอร์โทรศัพท์",
       lineLabel: "LINE ID",
       emailLabel: "อีเมล",
-      contactHoursLabel: "ช่วงเวลาที่สะดวกรับสาย / ติดต่อกลับ (ไม่บังคับ)",
-      contactHoursPlaceholder: "เช่น 09:00 – 20:00 น. / หลัง 17:00 น.",
-      verificationHintLabel: "แนวทาง/คำถามยืนยันตัวตนเจ้าของ (ไม่บังคับ)",
-      verificationHintPlaceholder:
-        "เช่น กรุณาแจ้งชื่ออุปกรณ์ตอนเชื่อมต่อ Bluetooth หรือสิ่งของที่อยู่ในกระเป๋า",
-      preferredLabel: "ช่องทางติดต่อที่สะดวกที่สุด",
-      contactRequiredNote: "กรุณาระบุช่องทางติดต่ออย่างน้อย 1 ช่องทาง (แนะนำให้ใส่เบอร์โทร)",
-      privacyShieldNote:
-        "ระบบซ่อนเบอร์ติดต่อจากบอทอัตโนมัติ และจะหยุดแสดงข้อมูลติดต่อทันทีเมื่อเคสถูกปิดเป็นส่งคืนแล้ว",
-      step6Heading: "ตั้งรหัสเปิด/ปิดเคส และตรวจสอบข้อมูล",
-      step6Sub: "ตั้งรหัสผ่านสั้นๆ ของคุณเองเพื่อกดปิดหรือเปิดเคสนี้ได้ตลอดเวลา (แอดมินก็สามารถช่วยปิดได้)",
-      trackingLabel: "อุปกรณ์ติดตามอิเล็กทรอนิกส์ (ถ้ามี)",
-      trackingNoteLabel: "หมายเหตุตำแหน่งติดตามล่าสุด (ไม่บังคับ)",
-      trackingNotePlaceholder: "เช่น สัญญาณล่าสุดขึ้นใกล้โซนอาคารหลักเวลา 14:30 น.",
-      managePinTitle: "ตั้งรหัสสำหรับเปิด/ปิดเคสของคุณ",
-      managePinLabel: "รหัสเปิด/ปิดเคส (4–20 ตัวอักษร)",
-      managePinPlaceholder: "ตั้งรหัสที่จำได้ เช่น 2569 หรือคำย่อส่วนตัว",
+      contactHoursLabel: "ช่วงเวลาที่สะดวกติดต่อ",
+      contactHoursPlaceholder: "เช่น 09:00-20:00 น. หรือเฉพาะช่วงเย็น",
+      verificationHintLabel: "คำถามยืนยันความเป็นเจ้าของ (ไม่บังคับ)",
+      verificationHintPlaceholder: "เช่น แจ้งสีเคสด้านใน ชื่ออุปกรณ์ หรือของในกระเป๋า",
+      preferredLabel: "ช่องทางติดต่อหลัก",
+      contactRequiredNote: "ต้องระบุชื่อผู้แจ้งและช่องทางติดต่ออย่างน้อย 1 ช่องทาง",
+      trackingLabel: "อุปกรณ์ติดตาม (ถ้ามี)",
+      trackingNoteLabel: "หมายเหตุตัวติดตาม",
+      trackingNotePlaceholder: "เช่น ขึ้นตำแหน่งล่าสุดใกล้ศูนย์อาหารช่อประดู่",
+      step4Heading: "ตั้งรหัสปิดเคสและตรวจสอบก่อนเผยแพร่",
+      step4Sub: "ตั้งรหัสผ่านสั้นๆ เพื่อใช้กลับมาปิดเคสหรือซ่อนเบอร์โทรได้ด้วยตัวเอง",
+      managePinTitle: "รหัสจัดการประกาศ",
+      managePinLabel: "ตั้งรหัสผ่าน (4-20 ตัวอักษร)",
+      managePinPlaceholder: "เช่น 2569 หรือคำที่จำง่าย",
       managePinHelp:
-        "ใช้รหัสนี้กด 'ปิดเคส (คืนเจ้าของแล้ว)' เพื่อซ่อนเบอร์ติดต่อทันที หรือกด 'เปิดเคสอีกครั้ง' ได้เองบนหน้ารายละเอียด (หากลืม สามารถติดต่อแอดมินช่วยปิดได้)",
-      reviewTitle: "สรุปรายการก่อนเผยแพร่",
+        "จดรหัสนี้ไว้เพื่อกลับมากดปิดเคสเป็นคืนเจ้าของแล้วได้ทันทีโดยไม่ต้องแจ้งแอดมิน",
+      reviewTitle: "สรุปข้อมูลก่อนเผยแพร่",
+      reviewType: "ประเภท",
+      reviewCustody: "การดูแล",
+      reviewDate: "วันที่",
+      reviewPhotos: "รูปภาพ",
+      reviewCategories: "หมวดหมู่",
+      reviewTracker: "ตัวติดตาม",
+      photosCountUnit: "รูป",
       backBtn: "ย้อนกลับ",
-      nextBtn: "ขั้นตอนถัดไป",
-      publishBtn: "ยืนยันและเผยแพร่ประกาศ",
-      publishing: "กำลังบันทึกประกาศ...",
-      validationRequired: "กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน",
+      nextBtn: "ถัดไป",
+      publishBtn: "เผยแพร่ประกาศ",
+      publishing: "กำลังเผยแพร่...",
+      validationRequired: "กรุณากรอกชื่อรายการ รายละเอียด และข้อมูลที่จำเป็นให้ครบถ้วน",
       validationDepositUnitRequired: "กรุณาระบุชื่อหน่วยงานหรือจุดที่นำสิ่งของไปฝากไว้",
-      validationPhotoRequired: "กรุณาอัปโหลดรูปภาพสิ่งของอย่างน้อย 1 รูป (บังคับทั้งสองฝ่าย)",
-      validationCategoryRequired: "กรุณาเลือกหมวดหมู่สิ่งของอย่างน้อย 1 รายการ",
-      validationContactRequired: "กรุณาระบุชื่อผู้แจ้งและช่องทางติดต่ออย่างน้อย 1 ช่องทาง",
-      validationPinRequired: "กรุณาตั้งรหัสเปิด/ปิดเคสความยาว 4–20 ตัวอักษร",
+      validationPhotoRequired: "กรุณาอัปโหลดรูปภาพอย่างน้อย 1 รูป",
+      validationCategoryRequired: "กรุณาเลือกหมวดหมู่สิ่งของอย่างน้อย 1 หมวดหมู่",
+      validationContactRequired: "กรุณากรอกชื่อผู้แจ้งและช่องทางติดต่ออย่างน้อย 1 ช่องทาง",
+      validationPinRequired: "กรุณาตั้งรหัสจัดการประกาศความยาว 4-20 ตัวอักษร",
     },
     item: {
       backToSearch: "กลับไปหน้าค้นหา",
-      postedOn: "ลงประกาศเมื่อ",
-      share: "แชร์รายการ",
-      copied: "คัดลอกลิงก์แล้ว",
-      description: "รายละเอียดสิ่งของ",
-      details: "ข้อมูลบริเวณและวันที่",
-      zone: "โซน / อาคาร",
-      location: "บริเวณที่ระบุ",
-      eventDateLost: "วันที่ทำหาย",
-      eventDateFound: "วันที่เก็บได้",
-      categories: "หมวดหมู่",
-      trackingSection: "อุปกรณ์ติดตามอิเล็กทรอนิกส์",
-      trackingService: "ระบบติดตาม",
-      keeperStatusTitle: "เก็บไว้กับผู้พบ (ไม่เปิดเผยจุดเก็บของ)",
-      keeperStatusDesc:
-        "ผู้เก็บได้ดูแลสิ่งของชิ้นนี้ไว้กับตัวเอง กรุณาติดต่อกลับเพื่อยืนยันความเป็นเจ้าของและนัดรับคืนในพื้นที่สาธารณะที่ปลอดภัย",
-      depositedStatusTitle: "ฝากไว้ที่หน่วยงานแล้ว",
-      depositedStatusDesc: "ผู้เก็บได้นำสิ่งของไปฝากไว้ที่หน่วยงานด้านล่าง สามารถติดต่อขอรับคืนได้",
-      depositUnitLabel: "หน่วยงาน / จุดรับฝาก",
-      deskRef: "ข้อมูลผู้รับฝาก / อ้างอิง",
-      verificationHintTitle: "สิ่งที่ควรเตรียมเพื่อยืนยันความเป็นเจ้าของ",
-      returnedBannerTitle: "รายการนี้ส่งคืนเจ้าของเรียบร้อยแล้ว",
-      returnedBannerDesc:
-        "ปิดการแสดงเบอร์ติดต่อกลับแล้ว ขอบคุณทุกคนที่ร่วมส่งต่อสิ่งของกลับคืนเจ้าของ",
-      contactTitle: "ช่องทางติดต่อกลับ",
-      contactProtectedDesc:
-        "ข้อมูลติดต่อถูกป้องกันจากบอทและสแปม กรุณายืนยันสั้นๆ เพื่อเปิดดูเบอร์โทรหรือช่องทางติดต่อกลับ",
-      returnedContactHidden:
-        "ปิดการแสดงเบอร์ติดต่อกลับแล้ว เนื่องจากรายการนี้ถูกปิดเคสเป็น 'คืนเจ้าของแล้ว'",
-      revealBtn: "เปิดดูเบอร์ติดต่อกลับ",
-      verifyModalTitle: "ยืนยันความปลอดภัยเพื่อดูเบอร์ติดต่อกลับ",
-      verifySubmit: "ยืนยันและเปิดดูข้อมูล",
-      verifyWrong: "คำตอบไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง",
-      revealedTitle: "ข้อมูลติดต่อกลับที่ยืนยันแล้ว",
+      share: "คัดลอกลิงก์",
+      copied: "คัดลอกแล้ว",
+      createdBanner: "เผยแพร่ประกาศเรียบร้อยแล้ว เก็บรหัสจัดการประกาศไว้สำหรับกลับมาปิดเคสเมื่อส่งคืนสำเร็จ",
+      description: "รายละเอียด",
+      detailsTitle: "ข้อมูลประกาศ",
+      zoneLabel: "โซน",
+      locationLabel: "จุดที่คาดว่าทำหาย",
+      locationFoundLabel: "บริเวณที่พบ",
+      dateLabel: "วันที่ทำหาย",
+      dateFoundLabel: "วันที่พบ",
+      custodyTitle: "สถานะการดูแล",
+      keptPrivateBanner: "ผู้พบเก็บของไว้กับตัวและไม่เปิดเผยจุดเก็บของบนเว็บ กรุณาติดต่อกลับเพื่อยืนยันและนัดรับ",
+      depositedUnitLabel: "ฝากไว้ที่หน่วยงาน",
+      deskRefLabel: "ข้อมูลผู้รับฝาก / เลขอ้างอิง",
+      verificationHintTitle: "สิ่งที่ควรเตรียมตอบก่อนนัดรับ",
+      categoriesLabel: "หมวดหมู่",
+      trackingLabel: "อุปกรณ์ติดตาม",
+      handoverNote: "หมายเหตุการส่งมอบคืน",
+      contactSectionTitle: "ติดต่อกลับเจ้าของประกาศ",
+      contactProtectedDesc: "ซ่อนข้อมูลติดต่อเพื่อป้องกันบอท กดยืนยันสั้นๆ เพื่อเปิดดูช่องทางติดต่อ",
+      contactChannelsHint: "ช่องทางที่มี",
+      revealBtn: "ยืนยันตัวตนเพื่อดูเบอร์ติดต่อ",
+      returnedContactHidden: "รายการนี้ส่งคืนเรียบร้อยแล้ว ระบบจึงปิดการแสดงช่องทางติดต่อ",
+      verifyModalTitle: "ตรวจสอบป้องกันบอท",
+      verifyModalDesc: "เลือกคำตอบที่ถูกต้องเพื่อเปิดดูข้อมูลติดต่อ",
+      verifySubmit: "ยืนยันและแสดงเบอร์",
+      verifyWrong: "คำตอบไม่ถูกต้อง กรุณาลองใหม่",
       reporter: "ผู้แจ้ง",
-      phone: "โทรศัพท์",
+      phone: "เบอร์โทรศัพท์",
       lineId: "LINE ID",
       email: "อีเมล",
-      contactHoursLabel: "เวลาที่สะดวกติดต่อ",
-      manageCaseBtn: "ผู้โพสต์: เปิด / ปิดเคส",
-      manageCaseDesc: "ใช้รหัสที่คุณตั้งไว้ตอนโพสต์ เพื่อปิดเคส (ซ่อนเบอร์) หรือเปิดเคสอีกครั้ง",
-      manageModalTitle: "จัดการสถานะเคสของคุณ",
-      managePinInput: "กรอกรหัสเปิด/ปิดเคสที่ตั้งไว้",
-      manageHandoverPlaceholder:
-        "บันทึกการส่งมอบ (ไม่บังคับ) เช่น นัดรับคืนที่โถงกลางเรียบร้อยแล้ว",
-      manageCloseBtn: "ปิดเคส (คืนแล้ว · ซ่อนเบอร์)",
+      contactHoursLabel: "ช่วงเวลาที่สะดวก",
+      manageCaseBtn: "ปิดเคส / เปิดเคสอีกครั้ง",
+      manageCaseDesc: "สำหรับผู้โพสต์ ใช้รหัสที่ตั้งไว้ตอนลงประกาศ",
+      manageModalTitle: "จัดการสถานะประกาศ",
+      managePinInput: "รหัสจัดการประกาศ",
+      manageHandoverPlaceholder: "หมายเหตุการส่งมอบคืน (ไม่บังคับ)",
+      manageCloseBtn: "ปิดเคส (คืนเจ้าของแล้ว)",
       manageReopenBtn: "เปิดเคสอีกครั้ง",
-      manageWrongPin: "รหัสไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง (หรือติดต่อแอดมินช่วยปิดได้)",
-      manageSuccessClosed: "ปิดเคสเรียบร้อยแล้ว ระบบได้ซ่อนเบอร์ติดต่อกลับทันที",
-      manageSuccessReopened: "เปิดเคสอีกครั้งเรียบร้อยแล้ว",
-      safetyTitle: "คำแนะนำความปลอดภัยในการนัดรับคืน",
+      manageWrongPin: "รหัสจัดการประกาศไม่ถูกต้อง",
+      manageSuccessClosed: "ปิดเคสเรียบร้อยแล้ว ระบบซ่อนเบอร์ติดต่อทันที",
+      manageSuccessReopened: "เปิดเคสกลับมาใช้งานเรียบร้อยแล้ว",
+      safetyTitle: "ข้อแนะนำเพื่อความปลอดภัย",
       safetyTips: [
-        "นัดรับ-ส่งมอบในพื้นที่สาธารณะที่มีคนพลุกพล่านหรือมีกล้อง CCTV",
-        "ห้ามโอนเงินมัดจำหรือค่าจัดส่งล่วงหน้าให้ผู้ที่ยังไม่ได้ยืนยันตัวตนสิ่งของ",
-        "สอบถามรายละเอียดเฉพาะที่ไม่ได้แสดงในประกาศ (เช่น วอลเปเปอร์หน้าจอ ของด้านในกระเป๋า) ก่อนส่งมอบทุกครั้ง",
+        "นัดรับคืนในพื้นที่สาธารณะที่มีผู้คนหรือกล้อง CCTV เช่น โถงอาคารไทยบุรี หรือศูนย์บรรณสารฯ",
+        "สอบถามลักษณะเฉพาะที่ไม่ได้ลงไว้ในรูปก่อนส่งมอบ และหลีกเลี่ยงการโอนเงินล่วงหน้า",
       ],
-      clickToZoom: "คลิกที่รูปเพื่อขยายขนาดเต็ม",
-    },
-    contact: {
-      title: "จุดนัดรับสาธารณะ & เบอร์ฉุกเฉิน",
-      subtitle:
-        "แนะนำพื้นที่สว่างปลอดภัยสำหรับนัดส่งคืนสิ่งของ (ไม่ต้องเอาของมากองรวม) พร้อมเบอร์ฉุกเฉินและผู้ดูแลเว็บ",
-      emergencyTitle: "สายด่วนและผู้ดูแลระบบ",
-      callNow: "โทรออก",
-      messagingTitle: "ช่องทางติดต่อผู้ดูแลเว็บ",
-      openChannel: "เปิดช่องทาง",
-      desksTitle: "จุดนัดรับคืนสาธารณะที่แนะนำ / หน่วยงานที่รับฝากได้",
-      desksSub:
-        "ใช้เป็นจุดนัดเจอกันในที่ปลอดภัย หรือฝากไว้ได้เฉพาะกรณีไม่สะดวกเก็บของไว้กับตัว",
-      searchDeskPlaceholder: "ค้นหาชื่ออาคาร โซน หรือจุดนัดรับ...",
-      open24h: "เปิดตลอด 24 ชม.",
-      primaryDesk: "จุดนัดรับแนะนำ",
-      viewMap: "ดูแผนที่",
+      clickToZoom: "คลิกเพื่อขยายรูป",
     },
     about: {
-      title: "เกี่ยวกับ LOFO Hub",
-      subtitle: "ระบบกลางของหาย-เก็บได้แบบเก็บไว้กับตัว ไม่กองรวม ไม่เปิดเผยจุดเก็บของ",
+      title: "เกี่ยวกับ LOFO ของหายได้คืน",
+      subtitle: "ระบบแจ้งของหายและของเก็บได้ ศูนย์ส่งเสริมและพัฒนานักศึกษา มหาวิทยาลัยวลัยลักษณ์",
       missionTitle: "แนวคิดของระบบ",
       missionBody:
-        "LOFO Hub ถูกออกแบบให้ลดภาระการขนสิ่งของไปกองรวมกันที่จุดเดียว ผู้พบสามารถเก็บของไว้ดูแลกับตัวเองและวางเบอร์ติดต่อกลับโดยไม่เปิดเผยจุดเก็บของบนเว็บ หรือหากไม่สะดวกเก็บไว้กับตัวก็เลือกโหมดฝากหน่วยงานพร้อมเขียนระบุชื่อหน่วยงานได้ชัดเจน เพื่อให้เจ้าของตามหาและติดต่อรับคืนได้อย่างรวดเร็วและปลอดภัย",
-      processTitle: "แนวทางปฏิบัติ 5 ขั้นตอนสู่การส่งคืนอย่างปลอดภัย",
+        "ออกแบบขึ้นเพื่อให้นักศึกษาและบุคลากรมหาวิทยาลัยวลัยลักษณ์ติดตามของหายได้สะดวกขึ้น ผู้เก็บได้สามารถดูแลสิ่งของไว้กับตัวและทิ้งเบอร์ติดต่อกลับโดยไม่ต้องเผยสถานที่เก็บ หรือหากไม่สะดวกถือไว้ก็เลือกฝากไว้กับหน่วยงานในมหาวิทยาลัยและระบุชื่อจุดฝากได้ชัดเจน",
+      processTitle: "ขั้นตอนการใช้งาน",
       processSteps: [
-        { title: "ถ่ายรูปและเบลอข้อมูลสำคัญ", desc: "บังคับรูปอย่างน้อย 1 รูปทั้งสองฝ่าย พร้อมเครื่องมือเบลอเลขบัตร/ข้อมูลลับก่อนโพสต์" },
-        { title: "เลือกเก็บไว้กับตัว หรือระบุหน่วยงานที่ฝาก", desc: "เก็บไว้กับตัวโดยไม่เผยจุดเก็บบนเว็บ หรือเขียนชื่อหน่วยงานหากนำไปฝากไว้แล้ว" },
-        { title: "วางเบอร์ติดต่อกลับและช่วงเวลาสะดวก", desc: "ป้องกันบอทดูดเบอร์ด้วยขั้นตอนยืนยันสั้นๆ และซ่อนเบอร์อัตโนมัติเมื่อคืนสำเร็จ" },
-        { title: "ยืนยันตัวตนก่อนนัดรับ", desc: "ถามรายละเอียดเฉพาะตัวและนัดรับในจุดสาธารณะที่มีผู้คนพลุกพล่าน/CCTV" },
-        { title: "ตั้งรหัสเปิด/ปิดเคสเองได้", desc: "เมื่อคืนสำเร็จกดปิดเคสด้วยรหัสของตัวเองทันที (หรือให้แอดมินช่วยปิดได้)" },
+        {
+          title: "ถ่ายรูปและเบลอข้อมูลสำคัญ",
+          desc: "แนบรูปอย่างน้อย 1 รูป และเบลอเลขบัตรหรือชื่อเต็มก่อนเผยแพร่",
+        },
+        {
+          title: "เลือกเก็บไว้กับตัว หรือระบุหน่วยงานที่ฝาก",
+          desc: "หากเก็บไว้กับตัวระบบจะไม่แสดงจุดเก็บของบนเว็บ",
+        },
+        {
+          title: "ให้ช่องทางติดต่อกลับ",
+          desc: "ข้อมูลติดต่อถูกป้องกันจากบอท และซ่อนอัตโนมัติเมื่อคืนเจ้าของแล้ว",
+        },
+        {
+          title: "ตรวจสอบและนัดรับในจุดปลอดภัย",
+          desc: "ยืนยันรายละเอียดเฉพาะตัวก่อนส่งมอบในพื้นที่สาธารณะภายในมหาวิทยาลัย",
+        },
       ],
-      privacyTitle: "มาตรฐานความเป็นส่วนตัวและความปลอดภัย",
+      privacyTitle: "ความเป็นส่วนตัว",
       privacyBody:
-        "ระบบไม่เก็บและไม่แสดงสถานที่เก็บของสำหรับเคส 'เก็บไว้กับตัว' ช่องทางติดต่อกลับถูกป้องกันจากบอท และจะถูกปิดการแสดงผลทันทีเมื่อเจ้าของโพสต์หรือแอดมินปิดเคสเป็น 'คืนเจ้าของแล้ว'",
-    },
-    footer: {
-      blurb:
-        "ระบบกลางของหาย-เก็บได้: เก็บไว้กับตัวไม่เปิดเผยจุดเก็บ หรือฝากหน่วยงานพร้อมระบุชื่อชัดเจน ติดต่อกลับตรง ปิดเคสเองได้",
-      quickLinks: "เมนูหลัก",
-      infoLinks: "ข้อมูลและบริการ",
-      legalLinks: "นโยบาย",
-      privacy: "นโยบายความเป็นส่วนตัว",
-      terms: "ข้อกำหนดการใช้งาน",
-      officerLogin: "เข้าสู่ระบบผู้ดูแล (Admin)",
-      copyright: "LOFO Hub — ศูนย์ประสานงานของหาย-เก็บได้",
+        "ช่องทางติดต่อของผู้แจ้งจะไม่แสดงบนหน้าค้นหาสาธารณะ และจะถูกปิดการแสดงผลทันทีเมื่อเจ้าของโพสต์หรือผู้ดูแลระบบเปลี่ยนสถานะเป็นคืนเจ้าของแล้ว",
     },
   },
   en: {
     nav: {
+      home: "Home",
       search: "Search Items",
       report: "Report Lost / Found",
-      contact: "Meetup Spots & Help",
       about: "About",
       admin: "Admin",
       toggleTheme: "Toggle Theme",
@@ -614,316 +537,268 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     hero: {
       subtitle:
-        "Found an item? Keep it with you (no storage location shown online) or state clearly which unit you deposited it with. Lost an item? Post photos, traits, and a callback number so the finder can reach you directly.",
-      searchCta: "Search Lost & Found Items",
-      reportCta: "Report Lost or Found Item",
-      feature1Title: "Keep With Finder — No Pile-up",
-      feature1Desc:
-        "Storage locations stay completely private on the web; owners call back to verify ownership before pickup.",
-      feature2Title: "Optional Unit Drop-off Note",
-      feature2Desc:
-        "If you cannot keep an item personally, mark it Deposited and write clearly which office or desk holds it.",
-      feature3Title: "Self-Managed Case Passcode",
-      feature3Desc:
-        "Set your own passcode to close or reopen your listing anytime — callback numbers hide instantly once returned.",
+        "Report lost or found items across Walailak University. Connect directly with the owner without publishing storage locations.",
+      quickSearchPlaceholder: "Search items, e.g. wallet, earbuds, student ID...",
+      quickSearchBtn: "Search",
+      reportCta: "Report Lost / Found",
     },
     home: {
       howItWorksTitle: "How It Works",
-      howItWorksSub: "Simple, flexible, and private — no need to pile everything at one counter",
+      howItWorksSub: "Straightforward, fast, and private for both owners and finders",
       step1Title: "Post Photos & Details",
       step1Desc:
-        "Lost: describe traits + leave a callback number. Found: keep it with you (location stays hidden) or state which unit holds it.",
-      step2Title: "Search & Unlock Callback Info",
+        "Describe the item and campus zone. Choose to keep a found item privately or name the unit holding it.",
+      step2Title: "Search & Verify Contact",
       step2Desc:
-        "Filter by zone, category, date, or tracker. Complete a quick anti-bot check to reveal the callback number.",
-      step3Title: "Verify, Meet Safely & Close Case",
+        "Filter by zone, category, or date. Complete a quick check to reveal the callback number.",
+      step3Title: "Meet Safely & Close Case",
       step3Desc:
-        "Meet in a well-lit public area (or visit the stated drop-off unit), then close the case with your passcode to hide your number.",
-      unitsTitle: "Safe Direct-Return Principles",
-      unitsSub: "Built for convenience, privacy, and safe community handovers",
+        "Verify ownership in a public area, then close the listing with your passcode to hide contact info.",
       latestTitle: "Latest Reports",
-      latestSub: "Live listings across finder-kept items, unit drop-offs, and missing reports",
+      latestSub: "Live updates from students and staff",
       viewAll: "View All",
       viewDetails: "View Details",
-      statsTitle: "Platform Statistics",
-      statsSub: "Real-time recovery metrics from the database",
+      statsTitle: "Statistics",
+      statsSub: "Live counts from the current database",
       statTotal: "Total Cases",
-      statReturned: "Successful Returns",
-      statActive: "Active Cases",
-      statLost: "Lost Items",
-      statFound: "Found Items",
-      latestEmptyTitle: "No lost or found items posted yet",
-      latestEmptySub: "Lost something or found an item? Publish the first report right away.",
+      statReturned: "Returned",
+      statActive: "Active",
+      statLost: "Lost Reports",
+      statFound: "Found Reports",
+      latestEmptyTitle: "No reports posted yet",
+      latestEmptySub: "Lost something or found an item? Publish the first report now.",
       latestEmptyCta: "Report Lost / Found",
     },
     badges: {
       lost: "Lost",
       found: "Found",
       returned: "Returned",
-      pending: "Pending Review",
+      pending: "Pending",
       archived: "Archived",
       trackable: "Trackable",
       deskReported: "Deposited at Unit",
       keptWithFinder: "Kept with Finder",
       depositedAtUnit: "Deposited at Unit",
-      contactProtected: "Contact protected — verify to view",
-      contactHiddenReturned: "Contact hidden (Returned)",
+      contactProtected: "Contact hidden, verify to view",
+      contactHiddenReturned: "Contact closed",
     },
     search: {
-      title: "Search Lost & Found Items",
-      subtitle: "Filter by keyword, status, zone, date range, categories, and trackers",
-      keywordPlaceholder: "Search item title, brand, color, or distinctive features...",
-      locationPlaceholder: "General area or unit name...",
-      statusLabel: "Item Status",
-      statusAll: "All Items",
-      statusLost: "Lost Items",
-      statusFound: "Found Items",
-      statusReturned: "Returned Items",
-      advancedToggle: "Advanced Filters",
-      hideAdvanced: "Hide Advanced Filters",
+      title: "Search Lost & Found",
+      subtitle: "Filter by keyword, status, campus zone, date range, category, or tracker",
+      keywordPlaceholder: "Item name, brand, color, or traits...",
+      locationPlaceholder: "Building or place on campus",
+      statusLabel: "Status",
+      statusAll: "All",
+      statusLost: "Lost",
+      statusFound: "Found",
+      statusReturned: "Returned",
+      advancedToggle: "More Filters",
+      hideAdvanced: "Hide Filters",
       dateRange: "Date Range",
-      fromDate: "From Date",
-      toDate: "To Date",
+      fromDate: "From",
+      toDate: "To",
       today: "Today",
       last7Days: "Last 7 Days",
       last30Days: "Last 30 Days",
       lastYear: "Last Year",
-      itemTypes: "Item Categories (Multi-select)",
-      onlyTrackable: "Only show items with electronic tracking (AirTag / Find My / Tile)",
-      searchButton: "Search Items",
+      zoneFilter: "Campus Zone",
+      allZones: "All WU Zones",
+      itemTypes: "Categories",
+      onlyTrackable: "Only items with trackers",
       clearFilters: "Clear Filters",
-      resultsCount: "Matching items",
+      searchButton: "Search",
+      resultsCount: "Results",
       noResultsTitle: "No matching items found",
-      noResultsDesc: "Try broadening your search, clearing filters, or posting a listing for callbacks.",
-      reportInstead: "Report a Lost or Found Item",
+      noResultsDesc: "Try broader keywords or a wider date range, or publish a lost report.",
+      reportInstead: "Report Lost / Found",
+      pageInfo: "Page",
       prevPage: "Previous",
       nextPage: "Next",
-      pageInfo: "Page",
-      zoneFilter: "Building / Zone",
-      allZones: "All Zones / Buildings",
     },
     report: {
       title: "Report Lost or Found Item",
-      subtitle: "Keep found items safely without exposing storage locations, or note the unit where deposited",
+      subtitle: "Complete 4 short steps in under 2 minutes",
       stepOf: "Step",
-      steps: [
-        "Type & Custody",
-        "Item Details",
-        "Photos & Privacy",
-        "Item Categories",
-        "Callback Contact",
-        "Passcode & Review",
-      ],
-      step1Heading: "What would you like to report?",
-      step1Sub: "Choose Lost or Found. If you found an item, choose how you are holding it.",
-      lostCardTitle: "Report a Lost Item",
-      lostCardDesc: "Post item photos, traits, and your callback number so a finder can reach you.",
-      foundCardTitle: "Report a Found Item",
-      foundCardDesc: "Keep it with you for direct callback, or record which office/unit holds it.",
-      custodyTitle: "Where is the found item right now?",
-      custodyKeeperTitle: "Keeping it with myself (Private)",
-      custodyKeeperDesc:
-        "No need to pile items at one counter. We will NOT ask or display where it is stored — leave a callback number instead.",
-      custodyDepositedTitle: "Deposited at an office / unit",
-      custodyDepositedDesc:
-        "Write clearly which office, security post, or counter holds the item so the owner knows where to go.",
-      step2Heading: "Item Details",
+      steps: ["Item details", "Photos & category", "Contact info", "Passcode & review"],
+      step1Heading: "Item Details & Custody",
+      step1Sub: "Choose the report type and fill in the main item information",
+      foundCardTitle: "I Found an Item",
+      foundCardDesc: "Keep it privately for callback or name the unit holding it.",
+      lostCardTitle: "I Lost an Item",
+      lostCardDesc: "Share photos and traits so the finder can call you directly.",
+      custodyTitle: "Where is the item right now?",
+      custodyKeeperTitle: "Keeping it with me",
+      custodyKeeperDesc: "Storage location is never asked or shown online. Owners contact you to verify.",
+      custodyDepositedTitle: "Deposited at a unit",
+      custodyDepositedDesc: "State clearly which campus office or desk holds the item.",
       keeperPrivacyNotice:
-        "Privacy protection: Since you chose 'Keeping it with myself', we never ask or display where the item is stored. Hold back 1–2 secret traits to verify the real owner on callback.",
-      depositUnitLabel: "Which office / unit did you deposit it with?",
-      depositUnitPlaceholder:
-        "e.g., West Gate Security Post, Main Building Reception 1F, Admin Office",
-      deskRefOptionalLabel: "Receiver name / reference / office hours (Optional)",
-      deskRefOptionalPlaceholder: "e.g., Left with afternoon guard, open 08:30–17:30",
+        "For safety, the site never stores or shows where you keep the item. Ask the owner to verify unique traits before meeting in public.",
+      depositUnitLabel: "Unit or Desk Name",
+      depositUnitPlaceholder: "e.g. Thaiburi Reception, Dormitory Office, Security Post",
+      deskRefOptionalLabel: "Receiver Name or Reference (optional)",
+      deskRefOptionalPlaceholder: "e.g. Afternoon shift staff or desk hours",
       titleLabel: "Item Title",
-      titlePlaceholderLost: "e.g., Brown Leather Wallet, AirPods Pro in Green Case",
-      titlePlaceholderFound: "e.g., Found ID on Blue Lanyard, Grey Laptop Sleeve",
-      descLabel: "Detailed Description",
-      descPlaceholderLost:
-        "Describe color, brand, scratches, stickers, or contents so a finder can confirm it matches.",
-      descPlaceholderFound:
-        "Share general traits only (avoid revealing every secret detail or ID number so the true owner can verify ownership).",
-      zoneLabel: "General Area / Zone",
-      zonePlaceholder: "Select building or zone",
-      locationLabelLost: "Likely Spot Lost",
-      locationLabelFoundOptional: "Approximate spot found (Optional — NOT where stored)",
-      locationPlaceholderLost: "e.g., Library 3F Quiet Zone, Level 2 Elevator Lobby",
-      locationPlaceholderFound: "Leave blank if you prefer not to specify",
+      titlePlaceholderLost: "e.g. Brown leather wallet, AirPods Pro olive case",
+      titlePlaceholderFound: "e.g. Grey laptop sleeve, student ID with purple lanyard",
+      descLabel: "Description",
+      descPlaceholderLost: "Color, brand, distinctive marks, and approximate time lost",
+      descPlaceholderFound: "Brief traits and what the owner should confirm (do not reveal storage spot)",
+      zoneLabel: "Walailak University Zone",
+      locationLabelLost: "Likely Building or Spot",
+      locationLabelFoundOptional: "General Area Found (optional)",
+      locationPlaceholderLost: "e.g. Chorpradu Food Court, Lecture Building 5, Dormitory 13",
+      locationPlaceholderFound: "e.g. Library Floor 2, Bus Station",
       dateLostLabel: "Date Lost",
       dateFoundLabel: "Date Found",
       todayBtn: "Today",
-      clearBtn: "Clear",
-      step3Heading: "Upload Item Photos (Required for both Lost & Found)",
-      step3Sub: "Upload 1 to 5 images (JPEG, PNG, WebP, GIF, max 10MB each).",
-      uploadDropTitle: "Click to select photos or drag and drop here",
-      uploadDropSub: "Supports JPG, PNG, WebP, GIF — up to 5 images",
-      uploading: "Uploading images...",
-      blurToolTitle: "Built-in Privacy Blur Tool",
-      blurToolDesc:
-        "If your photo shows an ID number, full name, phone number, or card digits, blur them right here before publishing.",
-      openBlurTool: "Blur sensitive areas",
-      blurModalTitle: "Drag rectangles to blur private information",
-      blurModalHint:
-        "Draw over ID numbers, birthdates, addresses, or signatures, then save the blurred version.",
-      blurReset: "Reset Blur",
-      blurSave: "Save Blurred Image",
-      blurCancel: "Cancel",
-      privacyWarningTitle: "Privacy checklist before uploading",
+      step2Heading: "Photos & Categories",
+      step2Sub: "Upload at least 1 photo and select at least 1 category",
+      privacyWarningTitle: "Before Uploading",
       privacyWarningItems: [
-        "Blur national ID numbers, passport numbers, and student/staff ID numbers.",
-        "Hide credit card digits, dates of birth, home addresses, and signatures.",
-        "Blur or keep one small identifying detail unstated so the rightful owner can verify it.",
+        "Blur ID numbers, student numbers, passport codes, birthdates, and signatures.",
+        "For valuables, show exterior details only and keep unique marks private for verification.",
       ],
-      deskDocWarning:
-        "Do not upload police reports or official receipts as item photos.",
-      step4Heading: "Select Item Categories",
-      step4Sub: "Pick at least 1 subcategory so searchers can match quickly.",
-      step5Heading: "Callback Contact Information",
-      step5Sub:
-        "Your contact details stay behind anti-bot verification and are automatically hidden once the case is closed as Returned.",
-      reporterNameLabel: "Display Name (First name, nickname, or desk)",
-      reporterNamePlaceholder: "e.g., Nat / Ton / West Gate Guard",
-      phoneLabel: "Callback Phone Number",
-      lineLabel: "LINE ID",
-      emailLabel: "Email Address",
-      contactHoursLabel: "Preferred Callback Hours (Optional)",
-      contactHoursPlaceholder: "e.g., 09:00 – 20:00 / After 17:00",
-      verificationHintLabel: "How should the owner verify ownership? (Optional)",
-      verificationHintPlaceholder:
-        "e.g., Name the Bluetooth device or describe what is inside the pouch",
-      preferredLabel: "Preferred Contact Method",
-      contactRequiredNote: "Provide at least one contact method (phone number recommended).",
+      uploadDropTitle: "Click or drop photos here",
+      uploadDropSub: "JPG, PNG, WebP up to 5 photos (5 MB max each)",
+      uploading: "Uploading...",
+      blurToolTitle: "Built-in Blur Tool",
+      blurToolDesc: "After uploading, click Blur on any photo to redact sensitive details before posting.",
+      openBlurTool: "Blur Details",
+      blurModalTitle: "Drag across sensitive areas to blur them",
+      blurModalHint: "Hide ID numbers, full names, and barcodes before saving.",
+      blurSave: "Save Blurred Photo",
+      blurUndo: "Undo",
+      blurClear: "Clear",
+      cancel: "Cancel",
+      categoriesHeading: "Categories",
+      categoriesSub: "Select one or more categories to help people find it",
+      step3Heading: "Contact Info & Tracker",
+      step3Sub: "Provide at least 1 contact channel. Details stay hidden from public listings.",
       privacyShieldNote:
-        "Protected from bots and automatically hidden once this case is marked Returned.",
-      step6Heading: "Set Case Passcode & Final Review",
-      step6Sub: "Create your own passcode so you can close or reopen this case anytime (admins can also close it).",
-      trackingLabel: "Electronic Tracking Device (Optional)",
-      trackingNoteLabel: "Last Seen Signal / Note (Optional)",
-      trackingNotePlaceholder: "e.g., Last pinged near Main Lobby at 14:30",
-      managePinTitle: "Your Case Passcode (Close / Reopen)",
-      managePinLabel: "Passcode (4–20 characters)",
-      managePinPlaceholder: "Enter a memorable passcode",
+        "Visitors must pass an anti-bot check before seeing contacts, and numbers hide immediately when closed.",
+      reporterNameLabel: "Name or Nickname",
+      reporterNamePlaceholder: "e.g. Non, May, Year 2 Student",
+      phoneLabel: "Phone Number",
+      lineLabel: "LINE ID",
+      emailLabel: "Email",
+      contactHoursLabel: "Best Hours to Reach You",
+      contactHoursPlaceholder: "e.g. 09:00-20:00 or evenings",
+      verificationHintLabel: "Verification Question (optional)",
+      verificationHintPlaceholder: "e.g. Case color inside, device name, or contents",
+      preferredLabel: "Preferred Channel",
+      contactRequiredNote: "Name and at least 1 contact channel are required.",
+      trackingLabel: "Electronic Tracker (optional)",
+      trackingNoteLabel: "Tracker Note",
+      trackingNotePlaceholder: "e.g. Last ping near Chorpradu Food Court",
+      step4Heading: "Case Passcode & Final Review",
+      step4Sub: "Set a short passcode so you can close or reopen your post anytime",
+      managePinTitle: "Case Management Passcode",
+      managePinLabel: "Passcode (4-20 characters)",
+      managePinPlaceholder: "e.g. 2569 or an easy-to-remember phrase",
       managePinHelp:
-        "Use this passcode on the item page to close the case (hiding your number immediately) or reopen it anytime. Contact an admin if you forget it.",
+        "Keep this passcode to mark the item Returned and hide your contact info immediately.",
       reviewTitle: "Summary Before Publishing",
+      reviewType: "Type",
+      reviewCustody: "Custody",
+      reviewDate: "Date",
+      reviewPhotos: "Photos",
+      reviewCategories: "Categories",
+      reviewTracker: "Tracker",
+      photosCountUnit: "photo(s)",
       backBtn: "Back",
-      nextBtn: "Next Step",
+      nextBtn: "Next",
       publishBtn: "Publish Report",
       publishing: "Publishing...",
-      validationRequired: "Please fill in all required fields.",
-      validationDepositUnitRequired: "Please enter which office or unit holds the item.",
-      validationPhotoRequired: "Please upload at least 1 photo (required for both Lost and Found).",
-      validationCategoryRequired: "Please select at least 1 item category.",
-      validationContactRequired: "Please provide your name and at least 1 contact method.",
-      validationPinRequired: "Please set a case passcode between 4 and 20 characters.",
+      validationRequired: "Please fill in the title, description, and required fields.",
+      validationDepositUnitRequired: "Please state which office or unit holds the item.",
+      validationPhotoRequired: "Please upload at least 1 photo.",
+      validationCategoryRequired: "Please select at least 1 category.",
+      validationContactRequired: "Please enter your name and at least 1 contact channel.",
+      validationPinRequired: "Please set a passcode between 4 and 20 characters.",
     },
     item: {
       backToSearch: "Back to Search",
-      postedOn: "Posted on",
-      share: "Share Item",
-      copied: "Link copied",
+      share: "Copy Link",
+      copied: "Copied",
+      createdBanner: "Report published. Save your passcode to close the case once returned.",
       description: "Description",
-      details: "Area & Date",
-      zone: "Building / Zone",
-      location: "Area Noted",
-      eventDateLost: "Date Lost",
-      eventDateFound: "Date Found",
-      categories: "Item Categories",
-      trackingSection: "Electronic Tracking",
-      trackingService: "Tracking Service",
-      keeperStatusTitle: "Kept With Finder (Storage Location Private)",
-      keeperStatusDesc:
-        "The finder is keeping this item safely with themselves. Reach out via callback to verify ownership and arrange a safe public meetup.",
-      depositedStatusTitle: "Deposited at an Office / Unit",
-      depositedStatusDesc: "The finder dropped this item off at the unit listed below.",
-      depositUnitLabel: "Deposited Unit / Office",
-      deskRef: "Receiver / Reference",
-      verificationHintTitle: "Ownership Verification Prompt",
-      returnedBannerTitle: "This item has been safely returned to its owner",
-      returnedBannerDesc:
-        "Callback contact info is now hidden. Thank you to everyone who helped.",
-      contactTitle: "Callback Contact Information",
-      contactProtectedDesc:
-        "Protected from bots and spam. Complete a quick check to reveal the callback number or contact info.",
-      returnedContactHidden:
-        "Contact details are hidden because this case has been closed as Returned.",
-      revealBtn: "Reveal Callback Contact",
-      verifyModalTitle: "Security Verification",
-      verifySubmit: "Verify & Reveal",
+      detailsTitle: "Details",
+      zoneLabel: "Zone",
+      locationLabel: "Likely Location Lost",
+      locationFoundLabel: "Area Found",
+      dateLabel: "Date Lost",
+      dateFoundLabel: "Date Found",
+      custodyTitle: "Custody Status",
+      keptPrivateBanner: "Kept privately by the finder. Storage location is not shown online; call back to verify and arrange pickup.",
+      depositedUnitLabel: "Deposited At",
+      deskRefLabel: "Receiver / Reference",
+      verificationHintTitle: "Verification Details to Prepare",
+      categoriesLabel: "Categories",
+      trackingLabel: "Tracker",
+      handoverNote: "Handover Note",
+      contactSectionTitle: "Contact the Reporter",
+      contactProtectedDesc: "Contact info is protected against scrapers. Complete a quick check to reveal it.",
+      contactChannelsHint: "Available channels",
+      revealBtn: "Verify to Reveal Contact",
+      returnedContactHidden: "This item has been returned. Contact details are now closed.",
+      verifyModalTitle: "Anti-bot Check",
+      verifyModalDesc: "Select the correct answer to reveal contact details.",
+      verifySubmit: "Verify & Show",
       verifyWrong: "Incorrect answer. Please try again.",
-      revealedTitle: "Verified Callback Details",
-      reporter: "Contact Name",
+      reporter: "Reporter",
       phone: "Phone",
       lineId: "LINE ID",
       email: "Email",
-      contactHoursLabel: "Best Time to Call",
-      manageCaseBtn: "Poster: Close / Reopen Case",
-      manageCaseDesc: "Use the passcode you set while posting to close (hide number) or reopen this case.",
-      manageModalTitle: "Manage Your Case Status",
-      managePinInput: "Enter your case passcode",
-      manageHandoverPlaceholder:
-        "Handover note (optional), e.g., Met at main lobby and returned",
-      manageCloseBtn: "Close Case (Returned · Hide Number)",
+      contactHoursLabel: "Available Hours",
+      manageCaseBtn: "Close / Reopen Case",
+      manageCaseDesc: "For the original poster using the passcode set during submission",
+      manageModalTitle: "Manage Case Status",
+      managePinInput: "Case Passcode",
+      manageHandoverPlaceholder: "Handover note (optional)",
+      manageCloseBtn: "Mark as Returned",
       manageReopenBtn: "Reopen Case",
-      manageWrongPin: "Incorrect passcode. Please try again or contact an admin.",
-      manageSuccessClosed: "Case closed. Your contact details are now hidden.",
-      manageSuccessReopened: "Case reopened and active again.",
-      safetyTitle: "Safe Handover Guidelines",
+      manageWrongPin: "Invalid passcode",
+      manageSuccessClosed: "Case closed. Contact details are now hidden.",
+      manageSuccessReopened: "Case reopened.",
+      safetyTitle: "Safety Tips",
       safetyTips: [
-        "Arrange handovers in well-lit, staffed public areas with CCTV.",
-        "Never send deposits or shipping fees in advance to unverified callers.",
-        "Confirm hidden identifying details (lock screen, inside contents, serial number) before releasing the item.",
+        "Meet in a public campus area with CCTV, such as Thaiburi Building or the Library.",
+        "Confirm details not visible in photos before handover, and never send money in advance.",
       ],
-      clickToZoom: "Click image to view full size",
-    },
-    contact: {
-      title: "Safe Meetup Spots & Emergency Help",
-      subtitle:
-        "Suggested well-lit public spots for safe handovers (no forced pile-up) plus emergency & admin contacts",
-      emergencyTitle: "Emergency & Admin Support",
-      callNow: "Call Now",
-      messagingTitle: "Admin Messaging Channels",
-      openChannel: "Open",
-      desksTitle: "Recommended Meetup Spots & Optional Drop-off Units",
-      desksSub:
-        "Use these staffed areas to meet safely — or drop off only when you cannot hold an item yourself",
-      searchDeskPlaceholder: "Search building, zone, or meetup spot...",
-      open24h: "24/7 Open",
-      primaryDesk: "Recommended",
-      viewMap: "View Map",
+      clickToZoom: "Click to zoom",
     },
     about: {
-      title: "About LOFO Hub",
-      subtitle: "A flexible Lost & Found platform: keep items private with the finder, or log where deposited",
-      missionTitle: "Our Approach",
+      title: "About LOFO Lost & Found",
+      subtitle: "Online Lost & Found Service, Division of Student Support and Development, Walailak University",
+      missionTitle: "Purpose",
       missionBody:
-        "LOFO Hub prevents items from piling up at one crowded counter. Finders can keep items safely with themselves and leave a callback number without revealing storage locations online — or, if inconvenient to hold, deposit them at any office and state clearly where they left it.",
-      processTitle: "5-Step Safe Return Workflow",
+        "Built for Walailak University students and staff to reunite lost items quickly. Finders may hold items privately with a callback number instead of exposing storage locations, or deposit them at any campus office and state the unit clearly.",
+      processTitle: "Process",
       processSteps: [
-        { title: "Photo & Redact Private Data", desc: "At least 1 photo is required for both sides, with a built-in privacy blur tool." },
-        { title: "Keep Privately or Note Deposit Unit", desc: "Hold found items with no storage address shown, or write which unit holds it." },
-        { title: "Leave a Callback Number & Hours", desc: "Anti-bot protected contact reveal; numbers automatically hide once returned." },
-        { title: "Verify & Meet in Public", desc: "Check secret traits and meet in staffed, well-lit public areas." },
-        { title: "Close/Reopen With Your Passcode", desc: "Reporters manage their own case anytime, with admins available as backup." },
+        {
+          title: "Upload & redact photos",
+          desc: "Add at least 1 photo and blur sensitive ID numbers before posting.",
+        },
+        {
+          title: "Choose custody mode",
+          desc: "Keep it privately (location stays off the site) or name the deposit unit.",
+        },
+        {
+          title: "Share callback info safely",
+          desc: "Contacts are anti-bot protected and hide automatically once returned.",
+        },
+        {
+          title: "Verify & hand over safely",
+          desc: "Check unique traits before meeting in a staffed campus area.",
+        },
       ],
-      privacyTitle: "Privacy & Security by Design",
+      privacyTitle: "Privacy",
       privacyBody:
-        "Storage locations are never requested or published for finder-kept items. Callback numbers require anti-bot checks while active and are blocked immediately once closed as Returned.",
-    },
-    footer: {
-      blurb:
-        "Flexible Lost & Found: keep found items privately with direct callback, or record which unit holds them. Self-close anytime with your passcode.",
-      quickLinks: "Quick Links",
-      infoLinks: "Information",
-      legalLinks: "Legal",
-      privacy: "Privacy Policy",
-      terms: "Terms of Service",
-      officerLogin: "Admin Login",
-      copyright: "LOFO Hub — Lost & Found Hub",
+        "Contact details never appear on public search cards and are closed immediately once marked Returned by the poster or an admin.",
     },
   },
 };
 
 export function getDictionary(locale: Locale): Dictionary {
-  return DICTIONARIES[locale];
+  return DICTIONARIES[locale] ?? DICTIONARIES.th;
 }

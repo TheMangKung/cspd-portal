@@ -54,7 +54,7 @@ export interface MessagingChannel {
  */
 export const SITE_CONFIG = {
   brandShort: "LOFO",
-  brandHighlightTh: "ศูนย์กลาง",
+  brandHighlightTh: "ของหายได้คืน",
   brandHighlightEn: "Hub",
   orgNameTh: "ศูนย์ประสานงานของหาย-เก็บได้ (LOFO Hub)",
   orgNameEn: "LOFO Lost & Found Hub",

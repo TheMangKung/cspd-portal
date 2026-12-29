@@ -671,7 +671,7 @@ export function AdminDashboardClient({
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder="ชื่อผู้ใช้ / Username"
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -705,16 +705,6 @@ export function AdminDashboardClient({
               เข้าสู่ระบบ / Sign In
             </button>
           </form>
-
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-3.5 text-xs text-slate-600 dark:text-slate-400">
-            <div className="font-semibold text-slate-800 dark:text-slate-200 mb-1">
-              บัญชีเจ้าหน้าที่เริ่มต้น (Default Officer):
-            </div>
-            <div>
-              Username: <code className="font-mono text-blue-600 dark:text-blue-400">admin</code> · Password:{" "}
-              <code className="font-mono text-blue-600 dark:text-blue-400">lofo2026</code>
-            </div>
-          </div>
 
           <div className="text-center">
             <Link

@@ -57,6 +57,7 @@ interface CaseFormState {
   title: string;
   description: string;
   zone: string;
+  customZone: string;
   location: string;
   eventDate: string;
   categories: string[];
@@ -85,6 +86,7 @@ function emptyCaseForm(): CaseFormState {
     title: "",
     description: "",
     zone: SITE_CONFIG.defaultZones[0]?.id || "thaiburi-admin",
+    customZone: "",
     location: "",
     eventDate: new Date().toISOString().slice(0, 10),
     categories: [],
@@ -106,6 +108,8 @@ function emptyCaseForm(): CaseFormState {
 }
 
 function itemToForm(item: AdminItem): CaseFormState {
+  const knownZone = SITE_CONFIG.defaultZones.some((z) => z.id === item.zone);
+  const isCustomZone = Boolean(item.zone) && (!knownZone || item.zone === "other");
   return {
     type: item.type,
     status: item.status,
@@ -113,7 +117,8 @@ function itemToForm(item: AdminItem): CaseFormState {
     depositUnit: item.depositUnit || "",
     title: item.title,
     description: item.description,
-    zone: item.zone || "",
+    zone: isCustomZone ? "other" : item.zone || "",
+    customZone: isCustomZone && item.zone !== "other" ? item.zone : "",
     location: item.location || "",
     eventDate: item.eventDate,
     categories: [...item.categories],
@@ -373,6 +378,13 @@ export function AdminDashboardClient({
       return;
     }
 
+    const resolvedZone =
+      caseForm.zone === "other" ? caseForm.customZone.trim() : caseForm.zone;
+    if (caseForm.zone === "other" && !resolvedZone) {
+      setCaseModalError("กรุณาระบุชื่อโซนเมื่อเลือก อื่นๆ");
+      return;
+    }
+
     setSavingCase(true);
     setCaseModalError("");
     try {
@@ -382,6 +394,7 @@ export function AdminDashboardClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...caseForm,
+            zone: resolvedZone,
             custodyMode: caseForm.type === "lost" ? "none" : caseForm.custodyMode,
             managePin: caseForm.managePin.trim(),
           }),
@@ -403,7 +416,7 @@ export function AdminDashboardClient({
             depositUnit: caseForm.depositUnit,
             title: caseForm.title,
             description: caseForm.description,
-            zone: caseForm.zone,
+            zone: resolvedZone,
             location: caseForm.location,
             eventDate: caseForm.eventDate,
             categories: caseForm.categories,
@@ -1500,9 +1513,14 @@ export function AdminDashboardClient({
                 </label>
                 <select
                   value={caseForm.zone}
-                  onChange={(e) =>
-                    setCaseForm((prev) => ({ ...prev, zone: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCaseForm((prev) => ({
+                      ...prev,
+                      zone: val,
+                      customZone: val === "other" ? prev.customZone : "",
+                    }));
+                  }}
                   className="w-full px-3 py-2 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
                 >
                   <option value="">ไม่ระบุ</option>
@@ -1512,6 +1530,18 @@ export function AdminDashboardClient({
                     </option>
                   ))}
                 </select>
+                {caseForm.zone === "other" && (
+                  <input
+                    type="text"
+                    required
+                    value={caseForm.customZone}
+                    onChange={(e) =>
+                      setCaseForm((prev) => ({ ...prev, customZone: e.target.value }))
+                    }
+                    placeholder="ระบุชื่อโซนหรือสถานที่อื่น"
+                    className="mt-2 w-full px-3 py-2 rounded-lg border border-[#5B3FA0]/60 dark:border-[#A78BFA]/60 bg-[#F8F7FB] dark:bg-[#0C0F1A] text-sm text-slate-900 dark:text-white"
+                  />
+                )}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">

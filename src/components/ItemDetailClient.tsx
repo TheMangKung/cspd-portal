@@ -402,7 +402,7 @@ export function ItemDetailClient({
             </h2>
 
             <dl className="space-y-3 text-sm">
-              {zoneObj && (
+              {item.zone && (
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-[#5B3FA0] dark:text-[#A78BFA] shrink-0 mt-0.5" />
                   <div>
@@ -410,7 +410,11 @@ export function ItemDetailClient({
                       {t.item.zoneLabel}
                     </dt>
                     <dd className="font-semibold text-slate-900 dark:text-white">
-                      {locale === "th" ? zoneObj.th : zoneObj.en}
+                      {zoneObj
+                        ? locale === "th"
+                          ? zoneObj.th
+                          : zoneObj.en
+                        : item.zone}
                     </dd>
                   </div>
                 </div>

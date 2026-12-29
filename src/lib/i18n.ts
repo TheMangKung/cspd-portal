@@ -123,6 +123,8 @@ export interface Dictionary {
     descPlaceholderLost: string;
     descPlaceholderFound: string;
     zoneLabel: string;
+    customZoneLabel: string;
+    customZonePlaceholder: string;
     locationLabelLost: string;
     locationLabelFoundOptional: string;
     locationPlaceholderLost: string;
@@ -184,6 +186,7 @@ export interface Dictionary {
     publishBtn: string;
     publishing: string;
     validationRequired: string;
+    validationCustomZoneRequired: string;
     validationDepositUnitRequired: string;
     validationPhotoRequired: string;
     validationCategoryRequired: string;
@@ -371,6 +374,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       descPlaceholderLost: "ระบุสี ยี่ห้อ ตำหนิเด่น หรือช่วงเวลาที่ทำหาย",
       descPlaceholderFound: "อธิบายลักษณะคร่าวๆ และเงื่อนไขการยืนยันเจ้าของ (ไม่ต้องระบุจุดเก็บ)",
       zoneLabel: "โซนในมหาวิทยาลัยวลัยลักษณ์",
+      customZoneLabel: "ระบุโซนหรือสถานที่อื่น",
+      customZonePlaceholder: "เช่น หน้ามหาวิทยาลัย, ตลาดท่าศาลา, ป้ายรถหน้าประตูใหญ่",
       locationLabelLost: "อาคารหรือจุดที่คาดว่าทำหาย",
       locationLabelFoundOptional: "บริเวณที่พบโดยคร่าว (ไม่บังคับ)",
       locationPlaceholderLost: "เช่น ศูนย์อาหารช่อประดู่, อาคารเรียนรวม 5 ชั้น 2, หอ 13",
@@ -437,6 +442,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       publishBtn: "เผยแพร่ประกาศ",
       publishing: "กำลังเผยแพร่...",
       validationRequired: "กรุณากรอกชื่อรายการ รายละเอียด และข้อมูลที่จำเป็นให้ครบถ้วน",
+      validationCustomZoneRequired: "กรุณาระบุชื่อโซนหรือสถานที่เมื่อเลือก อื่นๆ",
       validationDepositUnitRequired: "กรุณาระบุชื่อหน่วยงานหรือจุดที่นำสิ่งของไปฝากไว้",
       validationPhotoRequired: "กรุณาอัปโหลดรูปภาพอย่างน้อย 1 รูป",
       validationCategoryRequired: "กรุณาเลือกหมวดหมู่สิ่งของอย่างน้อย 1 หมวดหมู่",
@@ -644,6 +650,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       descPlaceholderLost: "Color, brand, distinctive marks, and approximate time lost",
       descPlaceholderFound: "Brief traits and what the owner should confirm (do not reveal storage spot)",
       zoneLabel: "Walailak University Zone",
+      customZoneLabel: "Specify other zone or area",
+      customZonePlaceholder: "e.g. Front Gate, Thasala Market, Main Road",
       locationLabelLost: "Likely Building or Spot",
       locationLabelFoundOptional: "General Area Found (optional)",
       locationPlaceholderLost: "e.g. Chorpradu Food Court, Lecture Building 5, Dormitory 13",
@@ -710,6 +718,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       publishBtn: "Publish Report",
       publishing: "Publishing...",
       validationRequired: "Please fill in the title, description, and required fields.",
+      validationCustomZoneRequired: "Please specify the zone or area when selecting Other",
       validationDepositUnitRequired: "Please state which office or unit holds the item.",
       validationPhotoRequired: "Please upload at least 1 photo.",
       validationCategoryRequired: "Please select at least 1 category.",

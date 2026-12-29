@@ -54,6 +54,7 @@ export function ReportWizard({ locale }: { locale: Locale }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [zone, setZone] = useState<string>(SITE_CONFIG.defaultZones[0].id);
+  const [customZone, setCustomZone] = useState("");
   const [location, setLocation] = useState("");
   const [eventDate, setEventDate] = useState(todayIso);
 
@@ -133,6 +134,9 @@ export function ReportWizard({ locale }: { locale: Locale }) {
       if (!title.trim() || !description.trim() || !eventDate) {
         return t.report.validationRequired;
       }
+      if (zone === "other" && !customZone.trim()) {
+        return t.report.validationCustomZoneRequired;
+      }
       if (!isFound && !location.trim()) {
         return t.report.validationRequired;
       }
@@ -205,7 +209,7 @@ export function ReportWizard({ locale }: { locale: Locale }) {
           deskReference: isDeposited ? deskReference.trim() : "",
           title,
           description,
-          zone,
+          zone: zone === "other" ? customZone.trim() : zone,
           location: location.trim(),
           eventDate,
           categories: selectedCategories,
@@ -510,7 +514,11 @@ export function ReportWizard({ locale }: { locale: Locale }) {
                   </label>
                   <select
                     value={zone}
-                    onChange={(e) => setZone(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setZone(val);
+                      if (val !== "other") setCustomZone("");
+                    }}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D3E6] dark:border-[#323852] bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
                   >
                     {SITE_CONFIG.defaultZones.map((z) => (
@@ -544,6 +552,21 @@ export function ReportWizard({ locale }: { locale: Locale }) {
                   </div>
                 </div>
               </div>
+
+              {zone === "other" && (
+                <div>
+                  <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
+                    {t.report.customZoneLabel} <span className="text-[#C81E3A]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={customZone}
+                    onChange={(e) => setCustomZone(e.target.value)}
+                    placeholder={t.report.customZonePlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#5B3FA0]/60 dark:border-[#A78BFA]/60 bg-[#F8F7FB] dark:bg-[#0C0F1A] text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B3FA0]/40 focus:border-[#5B3FA0]"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">
@@ -1007,11 +1030,13 @@ export function ReportWizard({ locale }: { locale: Locale }) {
                     {t.report.zoneLabel}:{" "}
                   </span>
                   <span className="font-semibold text-slate-900 dark:text-white">
-                    {currentZoneObj
-                      ? locale === "th"
-                        ? currentZoneObj.th
-                        : currentZoneObj.en
-                      : zone}
+                    {zone === "other"
+                      ? customZone.trim()
+                      : currentZoneObj
+                        ? locale === "th"
+                          ? currentZoneObj.th
+                          : currentZoneObj.en
+                        : zone}
                     {location.trim() ? `, ${location.trim()}` : ""}
                   </span>
                 </div>

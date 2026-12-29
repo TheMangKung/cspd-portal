@@ -26,6 +26,8 @@ export const SITE_CONFIG = {
   facebookLabelTh: "ศูนย์ส่งเสริมและพัฒนานักศึกษา",
   facebookLabelEn: "Division of Student Support and Development",
   facebookUrl: "https://www.facebook.com/cspdwu",
+  pdpaUrl:
+    "https://dssd.wu.ac.th/wp-content/uploads/2025/01/%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A8_%E0%B8%A1%E0%B8%A7%E0%B8%A5.%E0%B8%A7%E0%B9%88%E0%B8%B2%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%82%E0%B9%88%E0%B8%B2%E0%B8%A7%E0%B8%AA%E0%B8%B2%E0%B8%A3%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%81%E0%B8%B2%E0%B8%A3-PDPA-2567.pdf",
   defaultZones: [
     {
       id: "thaiburi-admin",

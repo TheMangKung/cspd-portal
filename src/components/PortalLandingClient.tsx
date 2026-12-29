@@ -94,13 +94,15 @@ export function PortalLandingClient() {
               </span>
             </a>
 
-            <Link
-              href={`/lofo/${locale}/privacy`}
+            <a
+              href={SITE_CONFIG.pdpaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
             >
               <FileText className="w-[18px] h-[18px] text-[#FFDF00] shrink-0" />
               <span>PDPA</span>
-            </Link>
+            </a>
           </div>
         </div>
       </div>

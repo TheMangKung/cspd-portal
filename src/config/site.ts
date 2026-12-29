@@ -86,8 +86,13 @@ export const SITE_CONFIG = {
     },
     {
       id: "transit-parking",
-      th: "สถานีขนส่ง (Bus Station) / ลานจอดรถ / พื้นที่อื่นๆ ใน มวล.",
-      en: "Bus Station, Parking & Other Campus Areas",
+      th: "สถานีขนส่ง (Bus Station) / ลานจอดรถ",
+      en: "Bus Station & Parking",
+    },
+    {
+      id: "other",
+      th: "อื่นๆ",
+      en: "Other",
     },
   ] satisfies CampusZone[],
 } as const;
